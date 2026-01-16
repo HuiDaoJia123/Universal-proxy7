@@ -1,0 +1,503 @@
+/* pages/my/my.wxss */
+.container {
+  min-height: 100vh;
+  background-color: #F5F5F9;
+}
+ 
+/* 未登录状态 */
+.not-logged-state {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+ 
+/* 顶部卡片 */
+.header-card {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24rpx;
+}
+ 
+.header-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 300rpx;
+  background: linear-gradient(135deg, #00982D 0%, #00c853 100%);
+  border-bottom-left-radius: 48rpx;
+  border-bottom-right-radius: 48rpx;
+}
+ 
+.header-content {
+  position: relative;
+  z-index: 1;
+  padding: 60rpx 32rpx 40rpx;
+  display: flex;
+  align-items: center;
+}
+ 
+.user-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  margin-right: 24rpx;
+  background: #ffffff;
+}
+ 
+.user-info {
+  flex: 1;
+}
+ 
+.user-name {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 12rpx;
+  display: block;
+}
+ 
+.user-tip {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.85);
+}
+ 
+.login-btn {
+  padding: 16rpx 36rpx;
+  background: #ffffff;
+  border-radius: 28rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #00982D;
+  border: none;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+}
+ 
+.login-btn::after {
+  border: none;
+}
+ 
+/* 统计卡片 */
+.stats-card {
+  margin: 0 24rpx 24rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+ 
+.stat-item,
+.stats-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+ 
+.stat-value,
+.stats-value {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #00982D;
+  margin-bottom: 8rpx;
+}
+ 
+.stat-value-gray {
+  color: #999;
+}
+ 
+.stat-label,
+.stats-label {
+  font-size: 24rpx;
+  color: #999;
+}
+ 
+.stat-divider,
+.stats-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: #f0f0f0;
+}
+ 
+/* 功能分区卡片 */
+.section-card {
+  margin: 0 24rpx 24rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+ 
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333333;
+  margin-bottom: 24rpx;
+  padding-left: 16rpx;
+  border-left: 6rpx solid #00982D;
+}
+ 
+/* 功能网格 */
+.function-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40rpx 24rpx;
+}
+ 
+.function-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+ 
+.function-icon {
+  width: 88rpx;
+  height: 88rpx;
+  margin-bottom: 12rpx;
+}
+ 
+.function-name {
+  font-size: 24rpx;
+  color: #333333;
+  text-align: center;
+}
+ 
+/* 服务列表 */
+.service-list {
+  display: flex;
+  flex-direction: column;
+}
+ 
+.service-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+ 
+.service-item:last-child {
+  border-bottom: none;
+}
+ 
+.service-left {
+  display: flex;
+  align-items: center;
+}
+ 
+.service-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 24rpx;
+}
+ 
+.service-name {
+  font-size: 30rpx;
+  color: #333333;
+}
+ 
+.arrow-icon {
+  width: 32rpx;
+  height: 32rpx;
+  opacity: 0.3;
+}
+ 
+/* 已登录状态 */
+.logged-state {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+ 
+/* 用户头部 */
+.user-header {
+  background: linear-gradient(135deg, #00982D 0%, #00c853 100%);
+  padding: 60rpx 32rpx 60rpx;
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+ 
+.user-avatar-wrapper {
+  position: relative;
+  margin-right: 24rpx;
+}
+ 
+.user-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  background: #ffffff;
+}
+ 
+.verified-badge {
+  position: absolute;
+  bottom: -8rpx;
+  right: -8rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background: #ff9800;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid #ffffff;
+}
+ 
+.verified-icon {
+  font-size: 24rpx;
+  color: #ffffff;
+  font-weight: bold;
+}
+ 
+.user-info {
+  flex: 1;
+}
+ 
+.user-name-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+ 
+.user-name {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #ffffff;
+  margin-right: 16rpx;
+}
+ 
+.user-level {
+  padding: 4rpx 16rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20rpx;
+}
+ 
+.level-text {
+  font-size: 20rpx;
+  color: #ffffff;
+}
+ 
+.user-phone {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.85);
+}
+ 
+.edit-btn {
+  padding: 16rpx;
+}
+ 
+.edit-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+ 
+/* 统计数据卡片（已登录） */
+.stats-card {
+  margin: -40rpx 24rpx 24rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 2;
+}
+ 
+.stats-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+ 
+.stats-value {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #00982D;
+  margin-bottom: 8rpx;
+}
+ 
+.stats-label {
+  font-size: 24rpx;
+  color: #999;
+}
+ 
+.stats-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: #f0f0f0;
+}
+ 
+/* 功能菜单卡片 */
+.menu-card {
+  margin: 0 24rpx 24rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+ 
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+ 
+.menu-item:last-child {
+  border-bottom: none;
+}
+ 
+.menu-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+ 
+.menu-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 24rpx;
+}
+ 
+.menu-text-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+ 
+.menu-title {
+  font-size: 30rpx;
+  color: #333333;
+  margin-bottom: 4rpx;
+}
+ 
+.menu-subtitle {
+  font-size: 24rpx;
+  color: #999;
+}
+ 
+.menu-right {
+  display: flex;
+  align-items: center;
+}
+ 
+.badge {
+  background: #FF4D4F;
+  border-radius: 12rpx;
+  padding: 4rpx 12rpx;
+  margin-right: 16rpx;
+}
+ 
+.badge-text {
+  font-size: 20rpx;
+  color: #ffffff;
+}
+ 
+.menu-arrow {
+  width: 32rpx;
+  height: 32rpx;
+  opacity: 0.3;
+}
+ 
+/* 实名认证提示卡片 */
+.verify-card {
+  margin: 0 24rpx 24rpx;
+  background: linear-gradient(135deg, #FF6B00 0%, #FF8C00 100%);
+  border-radius: 24rpx;
+  padding: 28rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4rpx 16rpx rgba(255, 107, 0, 0.2);
+}
+ 
+.verify-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+ 
+.verify-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 16rpx;
+}
+ 
+.verify-info {
+  display: flex;
+  flex-direction: column;
+}
+ 
+.verify-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 4rpx;
+}
+ 
+.verify-desc {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.85);
+}
+ 
+.verify-btn {
+  padding: 8rpx 24rpx;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 24rpx;
+}
+ 
+.verify-btn-text {
+  font-size: 24rpx;
+  color: #ffffff;
+  font-weight: bold;
+}
+ 
+/* 退出登录卡片 */
+.logout-card {
+  margin: 0 24rpx 24rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+ 
+.logout-btn {
+  width: 100%;
+  height: 96rpx;
+  background: transparent;
+  border: none;
+  font-size: 32rpx;
+  color: #FF4D4F;
+  border-radius: 24rpx;
+}
+ 
+.logout-btn::after {
+  border: none;
+}
+ 
+/* 客服入口卡片 */
+.service-card {
+  margin: 0 24rpx 40rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+ 
+.service-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 16rpx;
+}
+ 
+.service-text {
+  font-size: 30rpx;
+  color: #333;
+}

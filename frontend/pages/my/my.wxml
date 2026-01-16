@@ -1,0 +1,169 @@
+<!-- pages/my/my.wxml -->
+<view class="container">
+  <!-- 未登录状态 -->
+  <view class="not-logged-state" wx:if="{{!isLoggedIn}}">
+    <!-- 顶部用户区域 -->
+    <view class="header-card">
+      <view class="header-bg"></view>
+      <view class="header-content">
+        <image class="user-avatar" src="/images/default-avatar.png"></image>
+        <view class="user-info">
+          <text class="user-name">未登录</text>
+          <text class="user-tip">登录后享受更多服务</text>
+        </view>
+        <button class="login-btn" bindtap="goToLogin">
+          去登录
+        </button>
+      </view>
+    </view>
+    
+    <!-- 统计数据预览（灰色显示） -->
+    <view class="stats-card">
+      <view class="stat-item">
+        <text class="stat-value stat-value-gray">--</text>
+        <text class="stat-label">全部订单</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value stat-value-gray">¥0.00</text>
+        <text class="stat-label">账户余额</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value stat-value-gray">--</text>
+        <text class="stat-label">信用分</text>
+      </view>
+    </view>
+    
+    <!-- 常用功能 -->
+    <view class="section-card">
+      <view class="section-title">
+        <text class="title-text">常用功能</text>
+      </view>
+      <view class="function-grid">
+        <view class="function-item" data-item="{{menuList[0]}}" bindtap="onMenuTap">
+          <image class="function-icon" src="{{menuList[0].icon}}"></image>
+          <text class="function-name">{{menuList[0].title}}</text>
+        </view>
+        <view class="function-item" data-item="{{menuList[1]}}" bindtap="onMenuTap">
+          <image class="function-icon" src="{{menuList[1].icon}}"></image>
+          <text class="function-name">{{menuList[1].title}}</text>
+        </view>
+        <view class="function-item" data-item="{{menuList[2]}}" bindtap="onMenuTap">
+          <image class="function-icon" src="{{menuList[2].icon}}"></image>
+          <text class="function-name">{{menuList[2].title}}</text>
+        </view>
+        <view class="function-item" data-item="{{menuList[3]}}" bindtap="onMenuTap">
+          <image class="function-icon" src="{{menuList[3].icon}}"></image>
+          <text class="function-name">{{menuList[3].title}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 更多服务 -->
+    <view class="section-card">
+      <view class="section-title">
+        <text class="title-text">更多服务</text>
+      </view>
+      <view class="service-list">
+        <view class="service-item" wx:for="{{menuList}}" wx:key="id" 
+              data-item="{{item}}" bindtap="onMenuTap" wx:if="{{item.id > 3}}">
+          <view class="service-left">
+            <image class="service-icon" src="{{item.icon}}"></image>
+            <text class="service-name">{{item.title}}</text>
+          </view>
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png"></image>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 已登录状态 -->
+  <view class="logged-state" wx:else>
+    <!-- 用户头部 -->
+    <view class="user-header">
+      <view class="user-avatar-wrapper">
+        <image class="user-avatar" src="{{userInfo.avatar}}" mode="aspectFill"></image>
+        <view class="verified-badge" wx:if="{{userInfo.is_verified}}">
+          <text class="verified-icon">✓</text>
+        </view>
+      </view>
+      <view class="user-info">
+        <view class="user-name-row">
+          <text class="user-name">{{userInfo.name}}</text>
+          <view class="user-level" wx:if="{{userInfo.credit_score >= 100}}">
+            <text class="level-text">信用优良</text>
+          </view>
+        </view>
+        <text class="user-phone">{{userInfo.phone}}</text>
+      </view>
+      <view class="edit-btn" bindtap="editProfile">
+        <image class="edit-icon" src="/images/icon-edit.png"></image>
+      </view>
+    </view>
+ 
+    <!-- 统计数据 -->
+    <view class="stats-card">
+      <view class="stats-item">
+        <text class="stats-value">{{stats.orderCount}}</text>
+        <text class="stats-label">全部订单</text>
+      </view>
+      <view class="stats-divider"></view>
+      <view class="stats-item">
+        <text class="stats-value">¥{{wallet.balance}}</text>
+        <text class="stats-label">账户余额</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stats-item">
+        <text class="stats-value">{{userInfo.credit_score}}</text>
+        <text class="stats-label">信用分</text>
+      </view>
+    </view>
+ 
+    <!-- 功能菜单 -->
+    <view class="menu-card">
+      <block wx:for="{{menuList}}" wx:key="id">
+        <view class="menu-item" data-item="{{item}}" bindtap="onMenuTap">
+          <view class="menu-left">
+            <image class="menu-icon" src="{{item.icon}}" mode="aspectFit"></image>
+            <view class="menu-text-wrapper">
+              <text class="menu-title">{{item.title}}</text>
+              <text class="menu-subtitle">{{item.subtitle}}</text>
+            </view>
+          </view>
+          <view class="menu-right">
+            <view class="badge" wx:if="{{item.id === 1 && stats.orderCount > 0}}">
+              <text class="badge-text">{{stats.orderCount}}</text>
+            </view>
+            <image class="menu-arrow" src="/assets/icons/arrow-right.png"></image>
+          </view>
+        </view>
+      </block>
+    </view>
+ 
+    <!-- 实名认证提示 -->
+    <view class="verify-card" wx:if="{{!userInfo.is_verified}}" bindtap="navigateToVerify">
+      <view class="verify-left">
+        <image class="verify-icon" src="/images/icon-verify.png"></image>
+        <view class="verify-info">
+          <text class="verify-title">完成实名认证</text>
+          <text class="verify-desc">认证后享受更多服务特权</text>
+        </view>
+      </view>
+      <view class="verify-btn">
+        <text class="verify-btn-text">去认证</text>
+      </view>
+    </view>
+ 
+    <!-- 退出登录 -->
+    <view class="logout-card">
+      <button class="logout-btn" bindtap="logout">退出登录</button>
+    </view>
+ 
+    <!-- 客服入口 -->
+    <view class="service-card" bindtap="contactService">
+      <image class="service-icon" src="/images/customer-service-avatar.png"></image>
+      <text class="service-text">联系客服</text>
+    </view>
+  </view>
+</view>

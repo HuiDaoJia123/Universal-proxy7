@@ -1,0 +1,193 @@
+<!-- pages/real-name-auth/real-name-auth.wxml -->
+<view class="auth-container">
+  <!-- 顶部导航 -->
+  <view class="auth-header">
+    <view class="nav-back" bindtap="navigateBack">
+      <image class="back-icon" src="/images/arrow-left.png"></image>
+    </view>
+    <text class="header-title">实名认证</text>
+    <view class="nav-placeholder"></view>
+  </view>
+ 
+  <!-- 认证状态卡片 -->
+  <view class="status-card status-{{authStatus}}">
+    <view class="status-icon">
+      <text class="status-emoji">{{statusConfig.emoji}}</text>
+    </view>
+    <view class="status-content">
+      <text class="status-title">{{statusConfig.title}}</text>
+      <text class="status-desc">{{statusConfig.desc}}</text>
+    </view>
+    <view class="status-badge">{{statusConfig.badge}}</view>
+  </view>
+ 
+  <!-- 认证表单（未认证或认证失败时显示） -->
+  <view class="auth-form" wx:if="{{authStatus === 'not_started' || authStatus === 'failed'}}">
+    <!-- 个人信息 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="title-text">个人信息</text>
+      </view>
+      
+      <view class="form-item">
+        <text class="item-label">真实姓名</text>
+        <input 
+          class="item-input" 
+          type="text" 
+          placeholder="请输入您的真实姓名"
+          value="{{formData.realName}}"
+          bindinput="onRealNameInput"
+          maxlength="20"
+        />
+      </view>
+      
+      <view class="form-item">
+        <text class="item-label">学校名称</text>
+        <input 
+          class="item-input" 
+          type="text" 
+          placeholder="请输入您的学校名称"
+          value="{{formData.schoolName}}"
+          bindinput="onSchoolNameInput"
+          maxlength="50"
+        />
+      </view>
+      
+      <view class="form-item">
+        <text class="item-label">学号</text>
+        <input 
+          class="item-input" 
+          type="text" 
+          placeholder="请输入您的学号"
+          value="{{formData.studentId}}"
+          bindinput="onStudentIdInput"
+          maxlength="20"
+        />
+      </view>
+    </view>
+ 
+    <!-- 学生证上传 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="title-text">学生证上传</text>
+      </view>
+      <text class="section-desc">请上传清晰的学生证照片，需包含姓名、学号和学校信息</text>
+      
+      <view class="upload-single">
+        <view 
+          class="upload-box {{formData.studentCardImage ? 'has-image' : ''}}"
+          bindtap="chooseStudentCardImage"
+        >
+          <image 
+            wx:if="{{formData.studentCardImage}}" 
+            class="uploaded-image" 
+            src="{{formData.studentCardImage}}" 
+            mode="aspectFill"
+          ></image>
+          <view class="upload-placeholder" wx:else>
+            <text class="upload-icon">📷</text>
+            <text class="upload-text">上传学生证</text>
+            <text class="upload-hint">点击上传学生证照片</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="upload-tips">
+        <text class="tip-title">上传要求：</text>
+        <text class="tip-item">• 照片清晰可辨认</text>
+        <text class="tip-item">• 包含姓名、学号、学校信息</text>
+        <text class="tip-item">• 照片大小不超过5MB</text>
+        <text class="tip-item">• 支持JPG、PNG格式</text>
+      </view>
+    </view>
+ 
+    <!-- 认证协议 -->
+    <view class="agreement-section">
+      <view class="agreement-item" bindtap="toggleAgreement">
+        <view class="checkbox {{agreementChecked ? 'checked' : ''}}">
+          <text class="check-icon">{{agreementChecked ? '✓' : ''}}</text>
+        </view>
+        <text class="agreement-text">我已阅读并同意</text>
+        <text class="agreement-link" bindtap="viewAgreement">《学生认证服务协议》</text>
+      </view>
+    </view>
+ 
+    <!-- 提交按钮 -->
+    <view class="submit-section">
+      <button 
+        class="submit-btn {{canSubmit ? 'active' : 'disabled'}}" 
+        bindtap="submitAuth"
+        disabled="{{!canSubmit || isSubmitting}}"
+      >
+        {{isSubmitting ? '提交中...' : '提交认证'}}
+      </button>
+    </view>
+  </view>
+ 
+  <!-- 认证成功信息 -->
+  <view class="success-info" wx:if="{{authStatus === 'success'}}">
+    <view class="info-card">
+      <view class="info-header">
+        <text class="info-title">认证信息</text>
+        <text class="info-time">认证时间: {{authInfo.authTime}}</text>
+      </view>
+      
+      <view class="info-content">
+        <view class="info-item">
+          <text class="info-label">真实姓名</text>
+          <text class="info-value">{{authInfo.realName}}</text>
+        </view>
+        
+        <view class="info-item">
+          <text class="info-label">学校名称</text>
+          <text class="info-value">{{authInfo.schoolName}}</text>
+        </view>
+        
+        <view class="info-item">
+          <text class="info-label">学号</text>
+          <text class="info-value">{{authInfo.studentId}}</text>
+        </view>
+        
+        <view class="info-item">
+          <text class="info-label">认证状态</text>
+          <view class="status-tag success">已认证</view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="action-buttons">
+      <button class="action-btn secondary" bindtap="navigateBack">返回</button>
+    </view>
+  </view>
+ 
+  <!-- 认证失败信息 -->
+  <view class="failed-info" wx:if="{{authStatus === 'failed'}}">
+    <view class="info-card">
+      <view class="info-header">
+        <text class="info-title">认证失败</text>
+      </view>
+      
+      <view class="failed-reason">
+        <text class="reason-title">失败原因:</text>
+        <text class="reason-desc">{{authInfo.failReason || '学生证信息不清晰，无法识别姓名和学号'}}</text>
+      </view>
+    </view>
+  </view>
+ 
+  <!-- 认证审核中 -->
+  <view class="reviewing-info" wx:if="{{authStatus === 'reviewing'}}">
+    <view class="info-card">
+      <view class="reviewing-content">
+        <text class="reviewing-icon">⏳</text>
+        <text class="reviewing-title">认证审核中</text>
+        <text class="reviewing-desc">我们将在1-3个工作日内完成审核</text>
+        <text class="reviewing-time">提交时间: {{authInfo.submitTime}}</text>
+      </view>
+    </view>
+    
+    <view class="contact-tip">
+      <text class="tip-text">如有疑问，请</text>
+      <text class="tip-link" bindtap="contactService">联系客服</text>
+    </view>
+  </view>
+</view>

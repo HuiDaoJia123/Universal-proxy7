@@ -1,0 +1,134 @@
+<!-- pages/login/login.wxml -->
+<view class="container">
+  <!-- 顶部logo和欢迎语 -->
+  <view class="header-section">
+    <image class="logo" src="/images/logo.png"></image>
+    <text class="welcome-title">校园生活助手</text>
+    <text class="welcome-subtitle">让校园生活更便捷</text>
+  </view>
+ 
+  <!-- 登录方式选择 -->
+  <view class="login-methods" wx:if="{{!showAccountLogin}}">
+    <view class="method-title">选择登录方式</view>
+    
+    <!-- 微信一键登录 -->
+    <view class="method-item">
+      <button 
+        class="method-button" 
+        open-type="getPhoneNumber" 
+        bindgetphonenumber="onGetPhoneNumber"
+        disabled="{{loading}}">
+        <image class="method-icon" src="/images/wechat-login.png"></image>
+        <text class="method-name">微信一键登录</text>
+      </button>
+    </view>
+    
+    <!-- 账号登录 -->
+    <view class="method-item" bindtap="toggleAccountLogin">
+      <image class="method-icon" src="/images/icon-profile.png"></image>
+      <text class="method-name">账号登录</text>
+      <image class="method-arrow" src="/images/arrow-right.png"></image>
+    </view>
+  </view>
+ 
+  <!-- 账号登录表单 -->
+  <view class="account-login-container" wx:if="{{showAccountLogin}}">
+    <!-- 返回按钮 -->
+    <view class="back-bar" bindtap="toggleAccountLogin">
+      <image class="back-icon" src="/images/arrow-left.png"></image>
+      <text class="back-text">返回登录方式</text>
+    </view>
+    
+    <!-- 登录标题 -->
+    <view class="login-title-bar">
+      <text class="login-title">账号登录</text>
+    </view>
+    
+    <!-- 输入框区域 -->
+    <view class="form-container">
+      <!-- 账号输入 -->
+      <view class="input-wrapper {{accountFocus ? 'input-wrapper-focus' : ''}}">
+        <view class="input-left">
+          <image class="input-icon" src="/images/icon-profile.png"></image>
+          <input 
+            class="input-field" 
+            placeholder="请输入账号"
+            placeholder-class="input-placeholder"
+            bindinput="onAccountInput"
+            bindfocus="onAccountFocus"
+            bindblur="onAccountBlur"
+            value="{{account}}"
+            maxlength="50"
+          />
+        </view>
+        <image 
+          class="clear-icon" 
+          src="/images/icon-close.png" 
+          wx:if="{{account}}"
+          bindtap="clearAccount"
+        ></image>
+      </view>
+      
+      <!-- 密码输入 -->
+      <view class="input-wrapper {{passwordFocus ? 'input-wrapper-focus' : ''}}">
+        <view class="input-left">
+          <image class="input-icon" src="/images/icon-security.png"></image>
+          <input 
+            class="input-field" 
+            placeholder="请输入密码"
+            placeholder-class="input-placeholder"
+            password="{{!showPassword}}"
+            bindinput="onPasswordInput"
+            bindfocus="onPasswordFocus"
+            bindblur="onPasswordBlur"
+            value="{{password}}"
+            maxlength="50"
+          />
+        </view>
+        <view class="right-icons">
+          <image 
+            class="eye-icon" 
+            src="{{showPassword ? '/images/icon-eye-open.png' : '/images/icon-eye-close.png'}}"
+            bindtap="togglePassword"
+          ></image>
+          <image 
+            class="clear-icon" 
+            src="/images/icon-close.png" 
+            wx:if="{{password}}"
+            bindtap="clearPassword"
+          ></image>
+        </view>
+      </view>
+      
+      <!-- 登录按钮 -->
+      <button 
+        class="login-submit-btn {{canLogin ? 'login-submit-btn-active' : 'login-submit-btn-disabled'}}" 
+        bindtap="performAccountLogin"
+        disabled="{{!canLogin || loading}}">
+        {{loading ? '登录中...' : '登录'}}
+      </button>
+      
+      <!-- 协议勾选 -->
+      <view class="agreement-check">
+        <view class="checkbox-wrapper" bindtap="toggleAgreement">
+          <image 
+            class="checkbox-icon" 
+            src="{{isAgreed ? '/images/icon-checkbox-checked.png' : '/images/icon-checkbox-unchecked.png'}}"
+          ></image>
+        </view>
+        <text class="agreement-text">登录即代表同意</text>
+        <text class="agreement-link" bindtap="viewUserAgreement">《用户协议》</text>
+        <text class="agreement-text">和</text>
+        <text class="agreement-link" bindtap="viewPrivacyPolicy">《隐私政策》</text>
+      </view>
+    </view>
+  </view>
+ 
+  <!-- 底部协议说明（仅在登录方式选择页面显示） -->
+  <view class="agreement-section" wx:if="{{!showAccountLogin}}">
+    <text class="agreement-text">登录即代表同意</text>
+    <text class="agreement-link" bindtap="viewUserAgreement">《用户协议》</text>
+    <text class="agreement-text">和</text>
+    <text class="agreement-link" bindtap="viewPrivacyPolicy">《隐私政策》</text>
+  </view>
+</view>
