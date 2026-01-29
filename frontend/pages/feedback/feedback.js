@@ -325,12 +325,13 @@ Page({
  
   // 获取系统信息
   getSystemInfo: function() {
-    const systemInfo = wx.getSystemInfoSync();
+    const deviceInfo = wx.getDeviceInfo();
+    const appBaseInfo = wx.getAppBaseInfo();
     return {
-      platform: systemInfo.platform,
-      system: systemInfo.system,
-      version: systemInfo.version,
-      SDKVersion: systemInfo.SDKVersion
+      platform: deviceInfo.platform,
+      system: deviceInfo.system,
+      version: appBaseInfo.version,
+      SDKVersion: appBaseInfo.SDKVersion
     };
   },
  

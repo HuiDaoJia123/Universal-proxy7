@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "usingComponents": {
+    "van-button": "@vant/weapp/button",
+    "van-toast": "@vant/weapp/toast",
+    "van-dialog": "@vant/weapp/dialog"
+  }
+}

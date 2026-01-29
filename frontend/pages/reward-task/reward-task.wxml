@@ -5,13 +5,13 @@
     <text class="title">悬赏任务</text>
     <text class="subtitle">发布悬赏任务，快速接单，诚信服务</text>
   </view>
- 
+
   <!-- 申请成为服务者入口 -->
   <view class="apply-service-entry" bindtap="goToApplyService">
     <text>想成为服务者赚取零花钱？</text>
     <button class="apply-btn">申请成为服务者 (人工审核)</button>
   </view>
- 
+
   <!-- 服务类型选择 -->
   <view class="service-type-section">
     <view class="section-title">选择任务类型</view>
@@ -34,7 +34,7 @@
       </view>
     </view>
   </view>
- 
+
   <!-- 代课服务表单 -->
   <view class="form-section" wx:if="{{selectedService === 'substitute'}}">
     <view class="section-title">代课信息</view>
@@ -43,27 +43,27 @@
       <text class="label required">教学楼</text>
       <input class="input" placeholder="请输入教学楼名称" value="{{substituteData.building}}" data-field="building" bindinput="onSubstituteInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">教室号</text>
       <input class="input" placeholder="请输入教室号" value="{{substituteData.classroom}}" data-field="classroom" bindinput="onSubstituteInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">科目名称</text>
       <input class="input" placeholder="请输入科目名称" value="{{substituteData.subject}}" data-field="subject" bindinput="onSubstituteInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">您的姓名</text>
       <input class="input" placeholder="请输入您的真实姓名" value="{{substituteData.studentName}}" data-field="studentName" bindinput="onSubstituteInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">学号</text>
       <input class="input" placeholder="请输入学号" value="{{substituteData.studentId}}" data-field="studentId" bindinput="onSubstituteInput" />
     </view>
- 
+
     <!-- 代课时间选择 -->
     <view class="time-section">
       <view class="section-title">代课时间</view>
@@ -76,7 +76,7 @@
         </block>
       </view>
     </view>
- 
+
     <!-- 代课附加服务 -->
     <view class="additional-section">
       <view class="section-title">附加服务</view>
@@ -99,14 +99,14 @@
         </view>
       </view>
     </view>
- 
+
     <!-- 代课备注 -->
     <view class="remark-section">
       <view class="section-title">备注信息</view>
       <textarea class="textarea" placeholder="请说明课程的特殊要求（如：固定座位、点名方式、课程内容等）" value="{{substituteData.remark}}" data-field="remark" bindinput="onSubstituteInput" maxlength="300" />
       <text class="word-count">{{substituteData.remark.length}}/300</text>
     </view>
- 
+
     <!-- 代课监控说明 -->
     <view class="monitor-section">
       <view class="section-title">诚信监控说明</view>
@@ -118,7 +118,7 @@
       </view>
     </view>
   </view>
- 
+
   <!-- 刷课服务表单 -->
   <view class="form-section" wx:if="{{selectedService === 'brush'}}">
     <view class="section-title">刷课信息</view>
@@ -127,37 +127,37 @@
       <text class="label required">科目名称</text>
       <input class="input" placeholder="请输入需要刷的科目名称" value="{{brushData.subject}}" data-field="subject" bindinput="onBrushInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">您的姓名</text>
       <input class="input" placeholder="请输入您的真实姓名" value="{{brushData.studentName}}" data-field="studentName" bindinput="onBrushInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">学号</text>
       <input class="input" placeholder="请输入您的学号" value="{{brushData.studentId}}" data-field="studentId" bindinput="onBrushInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">学校名称</text>
       <input class="input" placeholder="请输入您的学校名称" value="{{brushData.school}}" data-field="school" bindinput="onBrushInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">手机号码</text>
       <input class="input" type="number" placeholder="请输入您的手机号码" value="{{brushData.phone}}" data-field="phone" bindinput="onBrushInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">平台账号</text>
       <input class="input" placeholder="请输入学习平台账号" value="{{brushData.platformAccount}}" data-field="platformAccount" bindinput="onBrushInput" />
     </view>
- 
+
     <view class="form-item">
       <text class="label required">平台密码</text>
       <input class="input" type="password" placeholder="请输入学习平台密码" value="{{brushData.platformPassword}}" data-field="platformPassword" bindinput="onBrushInput" />
     </view>
- 
+
     <!-- 刷课附加服务 -->
     <view class="additional-section">
       <view class="section-title">附加服务</view>
@@ -176,7 +176,7 @@
         </view>
       </view>
     </view>
- 
+
     <!-- 刷课备注 -->
     <view class="remark-section">
       <view class="section-title">备注信息</view>
@@ -184,7 +184,7 @@
       <text class="word-count">{{brushData.remark.length}}/300</text>
     </view>
   </view>
- 
+
   <!-- 加价抢单 -->
   <view class="price-boost-section" wx:if="{{selectedService}}">
     <view class="section-title">
@@ -206,7 +206,7 @@
       </view>
     </view>
   </view>
- 
+
   <!-- 价格总计 -->
   <view class="price-section" wx:if="{{selectedService && totalPrice > 0}}">
     <view class="price-detail">
@@ -228,7 +228,7 @@
       </view>
     </view>
   </view>
- 
+
   <!-- 底部按钮 -->
   <view class="bottom-actions" wx:if="{{selectedService}}">
     <button class="btn-contact" bindtap="contactCustomerService">联系客服</button>

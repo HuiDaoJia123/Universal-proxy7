@@ -23,19 +23,22 @@ function request(url, data = {}, method = 'GET') {
       },
       success(res) {
         if (res.statusCode === 200) {
+          hideLoading();
           resolve(res.data);
         } else {
+          hideLoading();
           showError(`请求错误: ${res.statusCode}`);
           reject(res);
         }
       },
       fail(err) {
-        showError('网络请求失败，请检查服务器是否运行在 http://127.0.0.1:8000');
+        hideLoading();
         console.error('请求失败详情:', err);
+        showError('网络请求失败，请检查服务器是否运行在 http://127.0.0.1:8000');
         reject(err);
       },
       complete() {
-        hideLoading();
+        // 不再需要在这里调用hideLoading，因为已经在success和fail中调用了
       }
     });
   });

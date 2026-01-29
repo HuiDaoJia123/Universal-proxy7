@@ -1,19 +1,16 @@
 # backend/api/urls.py
 from django.urls import path
 from . import views
-from . import payment_views
+# from . import payment_views
 
 urlpatterns = [
     # 用户管理
-    path('user/logout/', views.user_logout),
-    path('user/login-log/', views.user_login_log),
-    path('user/list/', views.get_user_list),
+    path('user/logout/', views.user_logout, name='user_logout'),
+    path('user/login-log/', views.user_login_log, name='user_login_log'),
+    path('user/list/', views.get_user_list, name='get_user_list'),
 
     # 文件上传
     path('upload/', views.upload_avatar, name='upload_avatar'),
-
-    #头像图片上传
-    path('upload/image/', views.upload_image),
 
     #订单统计
     path('order-stats/', views.order_stats, name='order_stats'),
@@ -65,12 +62,46 @@ urlpatterns = [
     # 用户反馈功能
     path('feedback/', views.user_feedback, name='user_feedback'),
     path('feedback/<int:feedback_id>/', views.feedback_detail, name='feedback_detail'),
-    path('simple_login/', views.simple_login),
+    path('simple_login/', views.simple_login, name='simple_login'),
     path('rider/settings/', views.rider_settings, name='rider_settings'),
     path('rider/auto-grab/', views.auto_grab_order, name='auto_grab_order'),
     path('rider/stats/', views.rider_grab_stats, name='rider_grab_stats'),
     path('order-categories/', views.order_categories, name='order_categories'),
+    
+    # 订单相关接口
+    path('orders/', views.create_order, name='create_order'),
+    path('orders/', views.get_orders, name='get_orders'),
+    path('orders/<int:order_id>/accept/', views.accept_order, name='accept_order'),
+    path('orders/<int:order_id>/process/', views.process_order, name='process_order'),
+    path('orders/<int:order_id>/complete/', views.complete_order, name='complete_order'),
+    path('orders/<int:order_id>/cancel/', views.cancel_order, name='cancel_order'),
 
-    # 支付相关
-    path('payment/notify/', payment_views.payment_notify, name='payment_notify'),
+    # 支付相关（暂时注释）
+    # path('payment/notify/', payment_views.payment_notify, name='payment_notify'),
+    
+    # 身份证认证和人脸识别相关路由 - 暂时隐藏，后续启用
+    # path('auth/id-card/', views.submit_id_card_info, name='submit_id_card_info'),
+    # path('auth/face-recognition/', views.submit_face_recognition, name='submit_face_recognition'),
+    # path('auth/audit-real-name/', views.audit_real_name_application, name='audit_real_name_application'),
+    # path('auth/real-name-status/', views.get_real_name_status, name='get_real_name_status'),
+    
+    # 二手物品相关
+    path('second-hand-items/', views.create_second_hand_item, name='create_second_hand_item'),
+    path('second-hand-items/<int:item_id>/', views.get_second_hand_item_detail, name='get_second_hand_item_detail'),
+    path('second-hand-items/<int:item_id>/purchase/', views.purchase_second_hand_item, name='purchase_second_hand_item'),
+    path('second-hand-items/<int:item_id>/audit/', views.audit_second_hand_item, name='audit_second_hand_item'),
+    path('second-hand-items/my/', views.get_my_second_hand_items, name='get_my_second_hand_items'),
+    path('second-hand-stats/', views.get_second_hand_stats, name='get_second_hand_stats'),
+    path('second-hand/my-purchases/', views.get_my_purchased_items, name='get_my_purchased_items'),
+    
+    # 学校信息管理
+    path('schools/', views.school_management, name='school_management'),
+    path('schools/<int:school_id>/', views.school_detail, name='school_detail'),
+    path('schools/<int:school_id>/colleges/', views.college_management, name='college_management'),
+    path('colleges/<int:college_id>/', views.college_detail, name='college_detail'),
+    path('colleges/<int:college_id>/majors/', views.major_management, name='major_management'),
+    path('majors/<int:major_id>/', views.major_detail, name='major_detail'),
+    
+    # 前端获取学校数据
+    path('schools/frontend/', views.get_schools_for_frontend, name='get_schools_for_frontend'),
 ]

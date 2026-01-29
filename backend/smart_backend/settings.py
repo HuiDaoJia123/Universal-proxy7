@@ -24,8 +24,8 @@ if os.environ.get('SECRET_KEY'):
     SECRET_KEY = os.environ.get('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# 生产环境必须设置为False
-DEBUG = False  # 生产环境关闭DEBUG模式
+# 开发环境设置为True以启用调试功能
+DEBUG = True  # 开发环境开启DEBUG模式
 
 # 生产环境强制检查DEBUG状态
 if DEBUG:
@@ -45,7 +45,7 @@ ALLOWED_HOSTS = [
 
 # Application definition
 INSTALLED_APPS = [
-    'simpleui',
+    'simpleui',  # 添加SimpleUI主题
     'corsheaders',
     'rest_framework',
     'rest_framework.authtoken',  # 添加token认证应用
@@ -386,12 +386,12 @@ for setting_name, setting_value in required_production_settings:
         raise ValueError(f"生产环境必须设置{setting_name}！请检查配置。")
 
 # HTTPS settings (生产环境必须启用)
-SECURE_SSL_REDIRECT = True  # 强制HTTPS重定向
-SESSION_COOKIE_SECURE = True  # 仅通过HTTPS传输session cookie
-CSRF_COOKIE_SECURE = True  # 仅通过HTTPS传输CSRF cookie
-SECURE_HSTS_SECONDS = 31536000  # HSTS一年
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD = True
+SECURE_SSL_REDIRECT = DEBUG is False  # 仅在生产环境中启用HTTPS重定向
+SESSION_COOKIE_SECURE = DEBUG is False  # 仅在生产环境中通过HTTPS传输session cookie
+CSRF_COOKIE_SECURE = DEBUG is False  # 仅在生产环境中通过HTTPS传输CSRF cookie
+SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000  # 仅在生产环境中启用HSTS
+SECURE_HSTS_INCLUDE_SUBDOMAINS = DEBUG is False
+SECURE_HSTS_PRELOAD = DEBUG is False
 
 # Other security settings
 SECURE_BROWSER_XSS_FILTER = True

@@ -1,4 +1,6 @@
 // pages/takeout-fetch/takeout-fetch.js
+import { request } from '../../api/index.js';
+
 Page({
   data: {
     // 表单数据
@@ -166,76 +168,51 @@ Page({
     wx.showLoading({
       title: '提交中...',
     });
- 
-    // 模拟网络请求
-    setTimeout(() => {
-      wx.hideLoading();
-      
-      // 保存订单到本地存储
-      this.saveOrderToStorage();
- 
-      wx.showToast({
-        title: '提交成功',
-        icon: 'success'
-      });
-      
-      // 返回上一页
-      setTimeout(() => {
-        wx.navigateBack();
-      }, 1500);
-    }, 2000);
-  },
- 
-  // 保存订单到本地存储
-  saveOrderToStorage: function() {
-    const orders = wx.getStorageSync('takeoutOrders') || [];
-    const userInfo = wx.getStorageSync('userInfo') || {};
-    
-    const newOrder = {
-      id: Date.now(),
-      orderNo: 'WM' + Date.now(),
-      serviceName: '外卖代取',
-      serviceType: 'takeout',
-      createTime: new Date().toLocaleString(),
+
+    // 准备订单数据
+    const orderData = {
+      title: '外卖代取',
+      description: `取餐地址: ${this.data.takeoutLocation}, 店铺名称: ${this.data.shopName}, 取件码: ${this.data.pickupCode}, 送达地址: ${this.data.deliveryAddress}`,
       price: parseFloat(this.data.totalPrice),
-      status: 'pending',
-      payStatus: 'paid',
-      publisherId: userInfo.id || 'user_' + Date.now(),
-      publisherName: userInfo.username || userInfo.name || '匿名用户',
-      acceptorId: null,
-      acceptorName: null,
-      // 外卖特有信息
-      takeoutLocation: this.data.takeoutLocation,
-      shopName: this.data.shopName,
-      pickupCode: this.data.pickupCode,
-      deliveryAddress: this.data.deliveryAddress,
+      category: 'takeout',
+      pickup_location: this.data.takeoutLocation,
+      delivery_location: this.data.deliveryAddress,
+      pickup_code: this.data.pickupCode,
       phone: this.data.phone,
-      specialRequest: this.data.specialRequest,
-      deliveryTime: this.data.deliveryTime,
-      countdown: 600,
-      acceptDeadline: new Date(Date.now() + 10 * 60 * 1000).toLocaleString()
+      special_note: this.data.specialRequest,
+      // 扩展字段
+      shop_name: this.data.shopName,
+      delivery_time: this.data.deliveryTime
     };
- 
-    orders.unshift(newOrder);
-    wx.setStorageSync('takeoutOrders', orders);
-    
-    console.log('外卖订单保存成功:', newOrder);
-    
-    // 显示订单发布成功提示
-    wx.showModal({
-      title: '订单发布成功',
-      content: '您的外卖代取订单已发布，骑手将很快接单！',
-      showCancel: false,
-      confirmText: '我知道了',
-      success: (res) => {
-        if (res.confirm) {
-          // 可以跳转到订单页面
-          wx.switchTab({
-            url: '/pages/diandan/diandan'
-          });
-        }
-      }
-    });
+
+    // 调用后端API创建订单
+    request('/orders/', orderData, 'POST')
+      .then(res => {
+        wx.hideLoading();
+        
+        wx.showModal({
+          title: '订单发布成功',
+          content: '您的外卖代取订单已发布，骑手将很快接单！',
+          showCancel: false,
+          confirmText: '我知道了',
+          success: (res) => {
+            if (res.confirm) {
+              // 跳转到订单页面
+              wx.switchTab({
+                url: '/pages/diandan/diandan'
+              });
+            }
+          }
+        });
+      })
+      .catch(err => {
+        wx.hideLoading();
+        wx.showToast({
+          title: '提交失败，请重试',
+          icon: 'none'
+        });
+        console.error('订单提交失败:', err);
+      });
   },
  
   // 联系客服

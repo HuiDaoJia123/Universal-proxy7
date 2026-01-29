@@ -1,0 +1,244 @@
+/* components/school-picker/school-picker.wxss */
+/* 遮罩层 */
+.picker-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+}
+
+/* 选择器容器 */
+.school-picker-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  z-index: 999;
+}
+
+/* 选择器面板 */
+.picker-panel {
+  width: 100%;
+  max-height: 80vh;
+  background-color: #fff;
+  border-radius: 20rpx 20rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 999;
+}
+
+/* 头部 */
+.picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #eee;
+  background-color: #fff;
+}
+
+.picker-back {
+  font-size: 28rpx;
+  color: #1E90FF;
+  cursor: pointer;
+}
+
+.picker-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.picker-empty {
+  width: 60rpx;
+}
+
+/* 搜索容器 */
+.search-container {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background-color: #f5f5f5;
+  border-bottom: 1rpx solid #eee;
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 15rpx;
+  opacity: 0.5;
+}
+
+.search-input {
+  flex: 1;
+  height: 60rpx;
+  background-color: #fff;
+  border-radius: 30rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.clear-search {
+  font-size: 40rpx;
+  color: #999;
+  margin-left: 15rpx;
+  cursor: pointer;
+  width: 30rpx;
+  height: 30rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 列表容器 */
+.picker-list {
+  flex: 1;
+  max-height: 60vh;
+  padding: 10rpx 0;
+}
+
+/* 列表项 */
+.picker-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25rpx 30rpx;
+  font-size: 30rpx;
+  color: #333;
+  background-color: #fff;
+  border-bottom: 1rpx solid #f0f0f0;
+  cursor: pointer;
+}
+
+.picker-item:last-child {
+  border-bottom: none;
+}
+
+.picker-item:active {
+  background-color: #f5f5f5;
+}
+
+.picker-item.selected {
+  background-color: #e6f2ff;
+  color: #1E90FF;
+}
+
+.item-text {
+  flex: 1;
+}
+
+.selected-icon {
+  color: #1E90FF;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+/* 空结果状态 */
+.empty-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+  color: #999;
+}
+
+.empty-icon {
+  width: 120rpx;
+  height: 120rpx;
+  opacity: 0.3;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  margin-bottom: 10rpx;
+}
+
+.empty-hint {
+  font-size: 28rpx;
+  opacity: 0.7;
+}
+
+/* 加载状态 */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+  color: #999;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 6rpx solid #f3f3f3;
+  border-top: 6rpx solid #1E90FF;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 错误状态 */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+  color: #999;
+}
+
+.error-icon {
+  width: 100rpx;
+  height: 100rpx;
+  opacity: 0.4;
+  margin-bottom: 20rpx;
+}
+
+.error-text {
+  font-size: 32rpx;
+  color: #ff4d4f;
+  margin-bottom: 10rpx;
+}
+
+.error-hint {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 30rpx;
+  text-align: center;
+  padding: 0 40rpx;
+}
+
+.retry-button {
+  padding: 15rpx 40rpx;
+  font-size: 28rpx;
+  color: #1E90FF;
+  border: 1rpx solid #1E90FF;
+  border-radius: 30rpx;
+  background-color: #fff;
+  cursor: pointer;
+}
+
+.retry-button:active {
+  background-color: #f0f8ff;
+}

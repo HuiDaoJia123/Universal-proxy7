@@ -1,0 +1,47 @@
+<!-- components/map-auth/map-auth.wxml -->
+<view class="map-auth-container">
+  <!-- 授权状态显示 -->
+  <view class="auth-status" wx:if="{{ authStatus !== 'authorized' }}">
+    <view wx:if="{{ authStatus === 'unauthorized' }}" class="status-info">
+      <text class="status-text">需要您的位置权限以使用地图功能</text>
+    </view>
+    <view wx:elif="{{ authStatus === 'denied' }}" class="status-info">
+      <text class="status-text">位置权限已被拒绝，请在设置中开启</text>
+    </view>
+  </view>
+
+  <!-- 授权按钮 -->
+  <view class="auth-button-container" wx:if="{{ showButton }}">
+    <van-button 
+      wx:if="{{ authStatus === 'unauthorized' }}"
+      type="primary" 
+      bind:tap="requestLocationAuth"
+      size="large"
+    >
+      {{ buttonText }}
+    </van-button>
+    <van-button 
+      wx:elif="{{ authStatus === 'denied' }}"
+      type="warning" 
+      bind:tap="openSetting"
+      size="large"
+    >
+      前往设置开启权限
+    </van-button>
+    <van-button 
+      wx:else
+      type="success" 
+      bind:tap="getLocation"
+      size="large"
+    >
+      重新获取位置
+    </van-button>
+  </view>
+
+  <!-- 位置信息显示 -->
+  <view class="location-info" wx:if="{{ locationInfo }}">
+    <text class="info-title">当前位置：</text>
+    <text class="info-text">纬度：{{ locationInfo.latitude }}</text>
+    <text class="info-text">经度：{{ locationInfo.longitude }}</text>
+  </view>
+</view>

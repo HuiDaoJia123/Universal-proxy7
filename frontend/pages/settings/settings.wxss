@@ -115,3 +115,102 @@
 .unverified {
   color: var(--theme-text-secondary);
 }
+
+/* 邀请码功能样式 */
+.invite-section {
+  margin: 20rpx;
+  padding: 20rpx;
+  background-color: var(--theme-surface);
+  border-radius: 15rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.invite-section .section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: var(--theme-text);
+  margin-bottom: 20rpx;
+}
+
+.invite-code-container {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.invite-code {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #1E90FF;
+  padding: 15rpx;
+  background-color: #f0f8ff;
+  border-radius: 10rpx;
+  text-align: center;
+}
+
+.copy-btn {
+  padding: 10rpx 20rpx;
+  font-size: 24rpx;
+  color: #1E90FF;
+  border: 1rpx solid #1E90FF;
+  border-radius: 10rpx;
+  background-color: var(--theme-surface);
+}
+
+.invite-input-container {
+  display: flex;
+  gap: 20rpx;
+  align-items: center;
+}
+
+.invite-input {
+  flex: 1;
+  height: 70rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid var(--theme-border);
+  border-radius: 10rpx;
+  font-size: 24rpx;
+}
+
+.bind-btn {
+  padding: 0 30rpx;
+  height: 70rpx;
+  font-size: 24rpx;
+  color: white;
+  background-color: #1E90FF;
+  border-radius: 10rpx;
+  border: none;
+}
+
+.bind-btn[disabled] {
+  background-color: #ccc;
+  color: #666;
+}
+
+.bound-code {
+  font-size: 24rpx;
+  color: var(--theme-text);
+}
+
+.invite-reward-info {
+  margin-top: 20rpx;
+  padding: 15rpx;
+  background-color: #f8f9fa;
+  border-radius: 10rpx;
+}
+
+.info-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: bold;
+  color: var(--theme-text);
+  margin-bottom: 10rpx;
+}
+
+.info-content {
+  display: block;
+  font-size: 22rpx;
+  color: var(--theme-text-secondary);
+  line-height: 1.5;
+}

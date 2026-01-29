@@ -7,11 +7,7 @@ import uuid
 
 class UserProfile(models.Model):
     """用户资料扩展"""
-    GENDER_CHOICES = [
-        ('male', '男'),
-        ('female', '女'),
-        ('unknown', '未知'),
-    ]
+    
 
     LOGIN_TYPE_CHOICES = [
         ('wechat', '微信登录'),
@@ -35,7 +31,7 @@ class UserProfile(models.Model):
     student_id = models.CharField(max_length=20, verbose_name='学号')
 
     # 个人资料
-    gender = models.CharField(max_length=10, choices=GENDER_CHOICES, default='unknown', verbose_name='性别')
+    gender = models.IntegerField(default=0, verbose_name='性别')  # 0: 未知, 1: 男, 2: 女
     school = models.CharField(max_length=100, blank=True, null=True, verbose_name='学校')
     college = models.CharField(max_length=100, blank=True, null=True, verbose_name='学院')
     major = models.CharField(max_length=100, blank=True, null=True, verbose_name='专业')
@@ -62,6 +58,23 @@ class UserProfile(models.Model):
 
     # 头像
     avatar_url = models.URLField(max_length=500, blank=True, verbose_name='头像URL')
+    
+    # 个人简介
+    bio = models.TextField(blank=True, verbose_name='个人简介')
+    
+    # 身份证认证信息
+    id_card_number = models.CharField(max_length=18, blank=True, default='', verbose_name='身份证号码')
+    id_card_front = models.URLField(max_length=500, blank=True, null=True, verbose_name='身份证正面照片')
+    id_card_back = models.URLField(max_length=500, blank=True, null=True, verbose_name='身份证反面照片')
+    # 人脸识别相关
+    face_image = models.URLField(max_length=500, blank=True, null=True, verbose_name='人脸照片')
+    face_recognition_status = models.BooleanField(default=False, verbose_name='人脸识别状态')
+    id_verified = models.BooleanField(default=False, verbose_name='身份证是否已验证')
+    
+    # 骑手位置信息
+    last_latitude = models.DecimalField(max_digits=10, decimal_places=6, blank=True, null=True, verbose_name='最后位置纬度')
+    last_longitude = models.DecimalField(max_digits=10, decimal_places=6, blank=True, null=True, verbose_name='最后位置经度')
+    last_location_updated = models.DateTimeField(null=True, blank=True, verbose_name='最后位置更新时间')
 
     class Meta:
         verbose_name = '用户资料'
@@ -322,6 +335,7 @@ class OrderCategory(models.Model):
         ('supermarket', '超市代购'),
         ('substitute', '代课服务'),
         ('brush', '刷课服务'),
+        ('second_hand', '二手交易'),
         ('other', '其他服务'),
     ]
 
@@ -379,6 +393,11 @@ class Order(models.Model):
     # 位置信息
     pickup_location = models.CharField(max_length=200, blank=True, verbose_name='取件地点')
     delivery_location = models.CharField(max_length=200, blank=True, verbose_name='送达地点')
+    # 位置坐标信息
+    pickup_latitude = models.DecimalField(max_digits=10, decimal_places=6, blank=True, null=True, verbose_name='取件地点纬度')
+    pickup_longitude = models.DecimalField(max_digits=10, decimal_places=6, blank=True, null=True, verbose_name='取件地点经度')
+    delivery_latitude = models.DecimalField(max_digits=10, decimal_places=6, blank=True, null=True, verbose_name='送达地点纬度')
+    delivery_longitude = models.DecimalField(max_digits=10, decimal_places=6, blank=True, null=True, verbose_name='送达地点经度')
 
     # 时间信息
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
@@ -534,6 +553,61 @@ class UserFeedback(models.Model):
         self.save()
 
 
+# 学校相关模型
+class School(models.Model):
+    """学校模型"""
+    name = models.CharField(max_length=100, unique=True, verbose_name='学校名称')
+    city = models.CharField(max_length=50, verbose_name='所在城市')
+    province = models.CharField(max_length=50, verbose_name='所在省份')
+    is_985 = models.BooleanField(default=False, verbose_name='是否985高校')
+    is_211 = models.BooleanField(default=False, verbose_name='是否211高校')
+    is_double_first_class = models.BooleanField(default=False, verbose_name='是否双一流高校')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '学校'
+        verbose_name_plural = '学校管理'
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class College(models.Model):
+    """学院模型"""
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='colleges', verbose_name='所属学校')
+    name = models.CharField(max_length=100, verbose_name='学院名称')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '学院'
+        verbose_name_plural = '学院管理'
+        ordering = ['name']
+        unique_together = ['school', 'name']
+
+    def __str__(self):
+        return f"{self.school.name} - {self.name}"
+
+
+class Major(models.Model):
+    """专业模型"""
+    college = models.ForeignKey(College, on_delete=models.CASCADE, related_name='majors', verbose_name='所属学院')
+    name = models.CharField(max_length=100, verbose_name='专业名称')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+
+    class Meta:
+        verbose_name = '专业'
+        verbose_name_plural = '专业管理'
+        ordering = ['name']
+        unique_together = ['college', 'name']
+
+    def __str__(self):
+        return f"{self.college.school.name} - {self.college.name} - {self.name}"
+
+
 # 微信会话模型
 class WechatSession(models.Model):
     """微信会话存储"""
@@ -613,3 +687,76 @@ class OrderReview(models.Model):
 
     def __str__(self):
         return f"{self.order.order_no} - {self.rating}星"
+
+
+# 二手物品模型
+class SecondHandItem(models.Model):
+    """二手物品模型"""
+    STATUS_CHOICES = [
+        ('pending', '待审核'),
+        ('approved', '审核通过'),
+        ('rejected', '审核拒绝'),
+    ]
+    
+    CONDITION_CHOICES = [
+        ('new', '全新'),
+        ('like_new', '几乎全新'),
+        ('good', '良好'),
+        ('fair', '一般'),
+        ('poor', '较差'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='second_hand_items', verbose_name='卖家')
+    name = models.CharField(max_length=200, verbose_name='物品名称')
+    description = models.TextField(verbose_name='物品描述')
+    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='价格')
+    condition = models.CharField(max_length=20, choices=CONDITION_CHOICES, default='good', verbose_name='物品状态')
+    
+    # 图片字段
+    images = models.JSONField(default=list, verbose_name='物品图片URL列表')
+    
+    # 审核状态
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='审核状态')
+    reject_reason = models.TextField(blank=True, verbose_name='拒绝原因')
+    
+    # 交易相关
+    is_sold = models.BooleanField(default=False, verbose_name='是否已售出')
+    buyer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='purchased_items', verbose_name='买家')
+    
+    # 时间信息
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
+    approved_at = models.DateTimeField(null=True, blank=True, verbose_name='审核通过时间')
+    sold_at = models.DateTimeField(null=True, blank=True, verbose_name='售出时间')
+
+    class Meta:
+        verbose_name = '二手物品'
+        verbose_name_plural = '二手物品管理'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status']),
+            models.Index(fields=['is_sold']),
+            models.Index(fields=['user', 'status']),
+        ]
+
+    def __str__(self):
+        return f"{self.name} - {self.get_status_display()}"
+
+    def approve_item(self):
+        """审核通过物品"""
+        self.status = 'approved'
+        self.approved_at = timezone.now()
+        self.save()
+
+    def reject_item(self, reason):
+        """拒绝物品"""
+        self.status = 'rejected'
+        self.reject_reason = reason
+        self.save()
+
+    def mark_as_sold(self, buyer):
+        """标记为已售出"""
+        self.is_sold = True
+        self.buyer = buyer
+        self.sold_at = timezone.now()
+        self.save()

@@ -1,0 +1,90 @@
+<!--pages/second-hand-detail/second-hand-detail.wxml-->
+<view class="container">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-state">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 物品详情 -->
+  <view class="detail-content" wx:if="{{item}}">
+    <!-- 图片轮播 -->
+    <view class="image-slider">
+      <swiper 
+        indicator-dots="true" 
+        autoplay="false" 
+        interval="5000" 
+        duration="1000" 
+        bindchange="changeImage"
+      >
+        <swiper-item wx:for="{{item.images}}" wx:key="{{index}}">
+          <view class="swiper-image" bindtap="previewImage" data-index="{{index}}">
+            <image src="{{item}}" mode="aspectFill"></image>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view class="image-count">
+        <text>{{currentImage + 1}}/{{item.images.length}}</text>
+      </view>
+    </view>
+
+    <!-- 物品信息 -->
+    <view class="info-section">
+      <text class="item-name">{{item.name}}</text>
+      <text class="item-price">¥{{item.price}}</text>
+      <view class="item-meta">
+        <text class="item-condition">{{getConditionText(item.condition)}}</text>
+        <text wx:if="{{item.status === 'pending'}}" class="status-pending">审核中</text>
+        <text wx:elif="{{item.status === 'rejected'}}" class="status-rejected">审核失败</text>
+        <text wx:else class="status-approved">
+          {{item.is_sold ? '已售出' : '在售'}}
+        </text>
+      </view>
+    </view>
+
+    <!-- 物品描述 -->
+    <view class="description-section">
+      <text class="section-title">物品描述</text>
+      <text class="description-text">{{item.description}}</text>
+    </view>
+
+    <!-- 卖家信息 -->
+    <view class="seller-section">
+      <text class="section-title">卖家信息</text>
+      <view class="seller-info">
+        <view class="seller-avatar">
+          <image src="{{item.user.avatar || 'https://via.placeholder.com/80'}}" mode="aspectFill"></image>
+        </view>
+        <view class="seller-details">
+          <text class="seller-name">{{item.user.username || '未知用户'}}</text>
+          <text class="seller-id">ID: {{item.user.id}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 校园代帮入口 -->
+    <view class="study-service-entry fixed-bottom" bindtap="goToStudyServices">
+      <text class="study-service-text">我不想学习了，校园代棒棒我</text>
+    </view>
+  </view>
+  
+  <!-- 空状态 -->
+  <view wx:if="{{!loading && !item}}" class="empty-state">
+    <text class="empty-text">物品不存在或已被删除</text>
+    <text class="empty-hint">请返回重试</text>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-actions" wx:if="{{!loading && item && item.status === 'approved' && !item.is_sold}}">
+    <view class="btn-contact" bindtap="contactSeller">
+      <text>联系卖家</text>
+    </view>
+    <view class="btn-purchase" bindtap="purchaseItem">
+      <text>立即购买</text>
+    </view>
+  </view>
+  <view class="bottom-actions" wx:elif="{{!loading && item && (item.status !== 'approved' || item.is_sold)}}">
+    <view class="btn-disabled">
+      <text>{{item.is_sold ? '已售出' : '审核中'}}</text>
+    </view>
+  </view>
+</view>

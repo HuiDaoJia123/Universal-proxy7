@@ -2,5 +2,8 @@
   "navigationBarTitleText": "编辑资料",
   "navigationStyle": "custom",
   "backgroundColor": "#f8f9fa",
-  "enablePullDownRefresh": false
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "school-picker": "/components/school-picker/school-picker"
+  }
 }

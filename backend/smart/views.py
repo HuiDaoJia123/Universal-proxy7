@@ -1,5 +1,6 @@
 # smart/views.py
 from django.http import JsonResponse
+from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
 from django.conf import settings
@@ -12,6 +13,13 @@ import hashlib
 import time
 
 logger = logging.getLogger(__name__)
+
+
+def login_page(request):
+    """
+    渲染登录页面
+    """
+    return render(request, 'login.html')
 
 
 @csrf_exempt
@@ -114,9 +122,9 @@ def simple_login(request):
                         )
                         logger.info(f'创建新用户: {user.id}')
 
-                    # 生成token
-                    token_str = f"{user.id}_{int(time.time())}_{dev_phone}"
-                    token = hashlib.md5(token_str.encode()).hexdigest()
+                    # 生成 Django REST Framework Token
+                    from rest_framework.authtoken.models import Token
+                    token, created = Token.objects.get_or_create(user=user)
 
                     return JsonResponse({
                         'code': 200,
@@ -130,7 +138,7 @@ def simple_login(request):
                                 'avatar_url': user_info.get('avatarUrl', ''),
                                 'country_code': '86'
                             },
-                            'token': token,
+                            'token': token.key,
                             'openid': f"dev_openid_{user.id}"
                         }
                     })
@@ -227,9 +235,9 @@ def simple_login(request):
                     )
                     logger.info(f'创建新UserProfile: {user_profile.id}')
 
-                # 5. 生成token
-                token_str = f"{user.id}_{int(time.time())}_{pure_phone}"
-                token = hashlib.md5(token_str.encode()).hexdigest()
+                # 5. 生成 Django REST Framework Token
+                from rest_framework.authtoken.models import Token
+                token, created = Token.objects.get_or_create(user=user)
 
                 return JsonResponse({
                     'code': 200,
@@ -243,7 +251,7 @@ def simple_login(request):
                             'avatar_url': user_info.get('avatarUrl', ''),
                             'country_code': country_code
                         },
-                        'token': token,
+                        'token': token.key,
                         'openid': f"openid_{user.id}"
                     }
                 })

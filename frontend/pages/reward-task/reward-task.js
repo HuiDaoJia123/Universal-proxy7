@@ -54,11 +54,11 @@ Page({
     
     canSubmit: false
   },
- 
+
   onLoad: function (options) {
     // 页面加载时的逻辑
   },
- 
+
   // 选择服务类型
   selectServiceType: function(e) {
     const service = e.currentTarget.dataset.service;
@@ -71,7 +71,7 @@ Page({
       this.validateForm();
     });
   },
- 
+
   // 代课服务输入处理
   onSubstituteInput: function(e) {
     const field = e.currentTarget.dataset.field;
@@ -82,7 +82,7 @@ Page({
       this.validateForm();
     });
   },
- 
+
   // 刷课服务输入处理
   onBrushInput: function(e) {
     const field = e.currentTarget.dataset.field;
@@ -93,7 +93,7 @@ Page({
       this.validateForm();
     });
   },
- 
+
   // 选择代课时间
   selectTime: function(e) {
     const time = e.currentTarget.dataset.time;
@@ -103,7 +103,7 @@ Page({
       this.validateForm();
     });
   },
- 
+
   // 切换代课附加服务
   toggleSubstituteAdditional: function(e) {
     const service = e.currentTarget.dataset.service;
@@ -113,7 +113,7 @@ Page({
       this.calculatePrice();
     });
   },
- 
+
   // 切换刷课附加服务
   toggleBrushAdditional: function(e) {
     const service = e.currentTarget.dataset.service;
@@ -123,7 +123,7 @@ Page({
       this.calculatePrice();
     });
   },
- 
+
   // 选择加价
   selectPriceBoost: function(e) {
     const boost = parseInt(e.currentTarget.dataset.boost);
@@ -133,12 +133,12 @@ Page({
       this.calculatePrice();
     });
   },
- 
+
   // 计算价格
   calculatePrice: function() {
     let basePrice = 0;
     let additionalPrice = 0;
- 
+
     if (this.data.selectedService === 'substitute') {
       basePrice = 25;
       // 代课附加服务价格
@@ -153,20 +153,20 @@ Page({
       if (this.data.brushAdditional.homework) additionalPrice += 8;
       if (this.data.brushAdditional.discussion) additionalPrice += 5;
     }
- 
+
     const totalPrice = basePrice + additionalPrice + this.data.priceBoost;
- 
+
     this.setData({
       basePrice,
       additionalPrice,
       totalPrice
     });
   },
- 
+
   // 验证表单
   validateForm: function() {
     let canSubmit = false;
- 
+
     if (this.data.selectedService === 'substitute') {
       const { building, classroom, subject, studentName, studentId } = this.data.substituteData;
       canSubmit = building && classroom && subject && studentName && studentId && this.data.selectedTime;
@@ -174,16 +174,16 @@ Page({
       const { subject, studentName, studentId, school, phone, platformAccount, platformPassword } = this.data.brushData;
       canSubmit = subject && studentName && studentId && school && phone && platformAccount && platformPassword && this.validatePhone(phone);
     }
- 
+
     this.setData({ canSubmit });
   },
- 
+
   // 验证手机号
   validatePhone: function(phone) {
     const phoneRegex = /^1[3-9]\d{9}$/;
     return phoneRegex.test(phone);
   },
- 
+
   // 修改后的跳转到申请成为服务者页面
   goToApplyService: function() {
     wx.showModal({
@@ -215,14 +215,14 @@ Page({
       }
     });
   },
- 
+
   // 联系客服
   contactCustomerService: function() {
     wx.navigateTo({
       url: '/pages/customer-service/customer-service?serviceType=reward'
     });
   },
- 
+
   // 提交订单
   submitOrder: function() {
     if (!this.data.canSubmit) {
@@ -232,11 +232,11 @@ Page({
       });
       return;
     }
- 
+
     wx.showLoading({
       title: '发布中...',
     });
- 
+
     // 构建订单数据
     const orderData = {
       serviceType: this.data.selectedService,
@@ -244,7 +244,7 @@ Page({
       priceBoost: this.data.priceBoost,
       timestamp: new Date().getTime()
     };
- 
+
     if (this.data.selectedService === 'substitute') {
       orderData.substituteData = this.data.substituteData;
       orderData.substituteAdditional = this.data.substituteAdditional;
@@ -253,7 +253,7 @@ Page({
       orderData.brushData = this.data.brushData;
       orderData.brushAdditional = this.data.brushAdditional;
     }
- 
+
     // 模拟提交到服务器
     setTimeout(() => {
       wx.hideLoading();
@@ -261,7 +261,7 @@ Page({
         title: '发布成功！',
         icon: 'success'
       });
- 
+
       // 跳转到订单详情或订单列表
       setTimeout(() => {
         wx.navigateBack();

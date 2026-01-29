@@ -107,27 +107,23 @@ Page({
    */
   checkLoginStatus: function() {
     try {
-      // 直接检查token和userInfo存储，不依赖app.checkLogin()
-      const token = wx.getStorageSync('token');
-      const isLoggedIn = !!token;
+      // 使用AuthManager检查登录状态，确保使用正确的存储key
+      const AuthManager = require('../../utils/auth.js');
+      const token = AuthManager.getAccessToken();
+      const userInfo = AuthManager.getUserInfo();
+      const isLoggedIn = !!token && !!userInfo;
       
       console.log('登录状态检查:', isLoggedIn);
       console.log('Token存在:', !!token);
+      console.log('Token值:', token);
+      console.log('UserInfo存在:', !!userInfo);
+      console.log('UserInfo值:', userInfo);
       
       if (isLoggedIn) {
-        const userInfoData = wx.getStorageSync('userInfo');
-        console.log('获取到的用户数据:', userInfoData);
-        
-        if (!userInfoData) {
-          console.warn('用户数据为空，设置为未登录状态');
-          this.setNotLoggedState();
-          return;
-        }
-        
-        console.log('解析后的用户信息:', userInfoData);
+        console.log('获取到的用户数据:', userInfo);
         
         // 处理用户信息
-        this.setLoggedState(userInfoData);
+        this.setLoggedState(userInfo);
         
       } else {
         console.log('用户未登录');
@@ -264,7 +260,13 @@ Page({
    */
   loadWalletBalance: function() {
     try {
-      api.getWalletInfo().then(res => {
+      const userInfo = app.globalData.userInfo || wx.getStorageSync('userInfo');
+      if (!userInfo || !userInfo.id) {
+        console.error('用户信息不存在或无ID');
+        return;
+      }
+      
+      api.getWalletInfo(userInfo.id).then(res => {
         console.log('钱包余额响应:', res);
         
         if (res.code === 200 && res.data) {
@@ -288,19 +290,23 @@ Page({
   loadOrderStats: function(userId) {
     try {
       // 使用正确的接口路径
-      api.getOrderStats(userId).then(res => {
-        console.log('订单统计响应:', res);
-        
-        if (res.code === 200 && res.data) {
-          this.setData({
-            'stats.orderCount': res.data.total_orders || 0,
-            'stats.completedCount': res.data.completed_orders || 0
-          });
-        }
-      }).catch(err => {
-        console.error('获取订单统计失败:', err);
-        // 静默处理错误，不影响用户体验
-      });
+      if (api.SimpleAPI && api.SimpleAPI.getOrderStats) {
+        api.SimpleAPI.getOrderStats(userId).then(res => {
+          console.log('订单统计响应:', res);
+          
+          if (res.code === 200 && res.data) {
+            this.setData({
+              'stats.orderCount': res.data.total_orders || 0,
+              'stats.completedCount': res.data.completed_orders || 0
+            });
+          }
+        }).catch(err => {
+          console.error('获取订单统计失败:', err);
+          // 静默处理错误，不影响用户体验
+        });
+      } else {
+        console.error('订单统计API不可用');
+      }
     } catch (error) {
       console.error('加载订单统计失败:', error);
     }
@@ -336,16 +342,25 @@ Page({
    * 编辑资料
    */
   editProfile: function() {
-    const token = wx.getStorageSync('token');
+    console.log('editProfile方法调用');
+    // 使用AuthManager检查登录状态，确保使用正确的存储key
+    const AuthManager = require('../../utils/auth.js');
+    const token = AuthManager.getAccessToken();
+    console.log('editProfile - token:', token);
     if (!token) {
+      console.log('editProfile - token不存在，跳转到登录页面');
       this.goToLogin();
       return;
     }
     
+    console.log('editProfile - token存在，准备跳转编辑资料页面');
     wx.navigateTo({
       url: '/pages/edit-profile/edit-profile',
+      success: () => {
+        console.log('editProfile - 跳转到编辑资料页面成功');
+      },
       fail: (err) => {
-        console.error('跳转编辑资料页面失败:', err);
+        console.error('editProfile - 跳转编辑资料页面失败:', err);
       }
     });
   },
@@ -354,31 +369,51 @@ Page({
    * 菜单项点击
    */
   onMenuTap: function(e) {
+    console.log('============================================');
+    console.log('onMenuTap方法被调用');
+    console.log('事件对象:', e);
     const item = e.currentTarget.dataset.item;
     
     console.log('菜单项点击:', item);
     
     // 未登录时跳转到登录页
-    const token = wx.getStorageSync('token');
+    // 使用AuthManager检查登录状态，确保使用正确的存储key
+    const AuthManager = require('../../utils/auth.js');
+    const token = AuthManager.getAccessToken();
+    console.log('onMenuTap - token:', token);
+    console.log('onMenuTap - token类型:', typeof token);
+    console.log('onMenuTap - token长度:', token ? token.length : 0);
+    console.log('onMenuTap - token是否存在:', !!token);
     if (!token) {
+      console.log('onMenuTap - token不存在，跳转到登录页面');
       this.goToLogin();
       return;
     }
     
     // 跳转到对应页面
+    console.log('onMenuTap - token存在，准备跳转页面');
     if (item.url) {
+      console.log('onMenuTap - item.url存在:', item.url);
       if (item.url.startsWith('/pages/diandan')) {
+        console.log('onMenuTap - 跳转到TabBar页面:', item.url);
         wx.switchTab({
           url: item.url,
+          success: () => {
+            console.log('onMenuTap - 跳转到TabBar页面成功');
+          },
           fail: (err) => {
-            console.error('跳转TabBar页面失败:', err);
+            console.error('onMenuTap - 跳转TabBar页面失败:', err);
           }
         });
       } else {
+        console.log('onMenuTap - 跳转到普通页面:', item.url);
         wx.navigateTo({
           url: item.url,
+          success: () => {
+            console.log('onMenuTap - 跳转到普通页面成功');
+          },
           fail: (err) => {
-            console.error('跳转页面失败:', err);
+            console.error('onMenuTap - 跳转普通页面失败:', err);
             wx.showToast({
               title: '页面不存在',
               icon: 'none'
@@ -386,6 +421,8 @@ Page({
           }
         });
       }
+    } else {
+      console.log('onMenuTap - item.url不存在');
     }
   },
  

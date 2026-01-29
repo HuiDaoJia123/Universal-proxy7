@@ -103,9 +103,9 @@ class ThemeManager {
  
   // 自动主题（根据系统设置）
   setAutoTheme() {
-    // 小程序中可以通过系统信息获取
-    const systemInfo = wx.getSystemInfoSync();
-    const theme = systemInfo.theme; // 'light' or 'dark'
+    // 小程序中可以通过系统设置获取主题
+    const systemSetting = wx.getSystemSetting();
+    const theme = systemSetting.theme; // 'light' or 'dark'
     
     if (theme) {
       this.setTheme(theme, theme === 'light' ? '浅色模式' : '深色模式');

@@ -6,46 +6,70 @@
     <text class="welcome-title">校园生活助手</text>
     <text class="welcome-subtitle">让校园生活更便捷</text>
   </view>
- 
-  <!-- 登录方式选择 -->
-  <view class="login-methods" wx:if="{{!showAccountLogin}}">
+
+  <!-- 微信一键登录 -->
+  <view class="login-methods" wx:if="{{!showAccountForm}}">
     <view class="method-title">选择登录方式</view>
     
-    <!-- 微信一键登录 -->
     <view class="method-item">
       <button 
         class="method-button" 
         open-type="getPhoneNumber" 
         bindgetphonenumber="onGetPhoneNumber"
-        disabled="{{loading}}">
+        disabled="{{loading || !isAgreed}}">
         <image class="method-icon" src="/images/wechat-login.png"></image>
         <text class="method-name">微信一键登录</text>
       </button>
     </view>
     
-    <!-- 账号登录 -->
-    <view class="method-item" bindtap="toggleAccountLogin">
-      <image class="method-icon" src="/images/icon-profile.png"></image>
-      <text class="method-name">账号登录</text>
-      <image class="method-arrow" src="/images/arrow-right.png"></image>
+    <!-- 账号登录入口 -->
+    <view class="method-item">
+      <button 
+        class="method-button" 
+        bindtap="toggleAccountForm"
+        disabled="{{loading || !isAgreed}}">
+        <image class="method-icon" src="/images/icon-profile.png"></image>
+        <text class="method-name">账号登录</text>
+        <image class="method-arrow" src="/assets/icons/arrow-right.png"></image>
+      </button>
+    </view>
+    
+    <!-- 协议勾选 -->
+    <view class="agreement-check">
+      <view class="checkbox-wrapper" bindtap="toggleAgreement">
+        <view class="checkbox-circle {{isAgreed ? 'checkbox-checked' : ''}}">
+          <view class="checkbox-checkmark"></view>
+        </view>
+      </view>
+      <text class="agreement-text">登录即代表同意</text>
+      <text class="agreement-link" bindtap="viewUserAgreement">《用户协议》</text>
+      <text class="agreement-text">和</text>
+      <text class="agreement-link" bindtap="viewPrivacyPolicy">《隐私政策》</text>
     </view>
   </view>
- 
-  <!-- 账号登录表单 -->
-  <view class="account-login-container" wx:if="{{showAccountLogin}}">
+
+  <!-- 账号登录/注册表单 -->
+  <view class="account-login-container" wx:if="{{showAccountForm}}">
     <!-- 返回按钮 -->
-    <view class="back-bar" bindtap="toggleAccountLogin">
+    <view class="back-bar" bindtap="toggleAccountForm">
       <image class="back-icon" src="/images/arrow-left.png"></image>
       <text class="back-text">返回登录方式</text>
     </view>
     
-    <!-- 登录标题 -->
-    <view class="login-title-bar">
-      <text class="login-title">账号登录</text>
+    <!-- 标签页切换 -->
+    <view class="tab-container">
+      <view class="tab-item {{currentTab === 'login' ? 'tab-item-active' : ''}}" bindtap="switchTab" data-tab="login">
+        <text class="tab-text">账号登录</text>
+      </view>
+      <view class="tab-item {{currentTab === 'register' ? 'tab-item-active' : ''}}" bindtap="switchTab" data-tab="register">
+        <text class="tab-text">账号注册</text>
+      </view>
     </view>
     
     <!-- 输入框区域 -->
     <view class="form-container">
+      <!-- 账号登录表单 -->
+      <view wx:if="{{currentTab === 'login'}}">
       <!-- 账号输入 -->
       <view class="input-wrapper {{accountFocus ? 'input-wrapper-focus' : ''}}">
         <view class="input-left">
@@ -111,24 +135,151 @@
       <!-- 协议勾选 -->
       <view class="agreement-check">
         <view class="checkbox-wrapper" bindtap="toggleAgreement">
-          <image 
-            class="checkbox-icon" 
-            src="{{isAgreed ? '/images/icon-checkbox-checked.png' : '/images/icon-checkbox-unchecked.png'}}"
-          ></image>
+          <view class="checkbox-circle {{isAgreed ? 'checkbox-checked' : ''}}">
+            <view class="checkbox-checkmark"></view>
+          </view>
         </view>
         <text class="agreement-text">登录即代表同意</text>
         <text class="agreement-link" bindtap="viewUserAgreement">《用户协议》</text>
         <text class="agreement-text">和</text>
         <text class="agreement-link" bindtap="viewPrivacyPolicy">《隐私政策》</text>
       </view>
+      </view>
+      
+      <!-- 账号注册表单 -->
+      <view wx:if="{{currentTab === 'register'}}">
+      <!-- 手机号输入 -->
+      <view class="input-wrapper {{registerPhoneFocus ? 'input-wrapper-focus' : ''}}">
+        <view class="input-left">
+          <image class="input-icon" src="/images/phone-call.png"></image>
+          <input 
+            class="input-field" 
+            placeholder="请输入手机号"
+            placeholder-class="input-placeholder"
+            bindinput="onRegisterPhoneInput"
+            bindfocus="onRegisterPhoneFocus"
+            bindblur="onRegisterPhoneBlur"
+            value="{{registerPhone}}"
+            maxlength="11"
+            type="number"
+          />
+        </view>
+        <image 
+          class="clear-icon" 
+          src="/images/icon-close.png" 
+          wx:if="{{registerPhone}}"
+          bindtap="clearRegisterPhone"
+        ></image>
+      </view>
+      
+      <!-- 验证码输入 -->
+      <view class="input-wrapper {{verifyCodeFocus ? 'input-wrapper-focus' : ''}}">
+        <view class="input-left">
+          <image class="input-icon" src="/images/message.png"></image>
+          <input 
+            class="input-field verify-field" 
+            placeholder="请输入验证码"
+            placeholder-class="input-placeholder"
+            bindinput="onVerifyCodeInput"
+            bindfocus="onVerifyCodeFocus"
+            bindblur="onVerifyCodeBlur"
+            value="{{verifyCode}}"
+            maxlength="6"
+            type="number"
+          />
+        </view>
+        <button 
+          class="verify-code-btn {{canGetVerifyCode ? 'verify-code-btn-active' : 'verify-code-btn-disabled'}}"
+          bindtap="getVerifyCode"
+          disabled="{{!canGetVerifyCode || loading}}"
+        >
+          {{countdown > 0 ? countdown + 's后重发' : '获取验证码'}}
+        </button>
+      </view>
+      
+      <!-- 密码设置 -->
+      <view class="input-wrapper {{registerPasswordFocus ? 'input-wrapper-focus' : ''}}">
+        <view class="input-left">
+          <image class="input-icon" src="/images/icon-security.png"></image>
+          <input 
+            class="input-field" 
+            placeholder="请设置密码"
+            placeholder-class="input-placeholder"
+            password="{{!showRegisterPassword}}"
+            bindinput="onRegisterPasswordInput"
+            bindfocus="onRegisterPasswordFocus"
+            bindblur="onRegisterPasswordBlur"
+            value="{{registerPassword}}"
+            maxlength="50"
+          />
+        </view>
+        <view class="right-icons">
+          <image 
+            class="eye-icon" 
+            src="{{showRegisterPassword ? '/images/icon-eye-open.png' : '/images/icon-eye-close.png'}}"
+            bindtap="toggleRegisterPassword"
+          ></image>
+          <image 
+            class="clear-icon" 
+            src="/images/icon-close.png" 
+            wx:if="{{registerPassword}}"
+            bindtap="clearRegisterPassword"
+          ></image>
+        </view>
+      </view>
+      
+      <!-- 确认密码 -->
+      <view class="input-wrapper {{confirmPasswordFocus ? 'input-wrapper-focus' : ''}}">
+        <view class="input-left">
+          <image class="input-icon" src="/images/icon-security.png"></image>
+          <input 
+            class="input-field" 
+            placeholder="请确认密码"
+            placeholder-class="input-placeholder"
+            password="{{!showConfirmPassword}}"
+            bindinput="onConfirmPasswordInput"
+            bindfocus="onConfirmPasswordFocus"
+            bindblur="onConfirmPasswordBlur"
+            value="{{confirmPassword}}"
+            maxlength="50"
+          />
+        </view>
+        <view class="right-icons">
+          <image 
+            class="eye-icon" 
+            src="{{showConfirmPassword ? '/images/icon-eye-open.png' : '/images/icon-eye-close.png'}}"
+            bindtap="toggleConfirmPassword"
+          ></image>
+          <image 
+            class="clear-icon" 
+            src="/images/icon-close.png" 
+            wx:if="{{confirmPassword}}"
+            bindtap="clearConfirmPassword"
+          ></image>
+        </view>
+      </view>
+      
+      <!-- 注册按钮 -->
+      <button 
+        class="register-submit-btn {{canRegister ? 'register-submit-btn-active' : 'register-submit-btn-disabled'}}" 
+        bindtap="performRegister"
+        disabled="{{!canRegister || loading}}">
+        {{loading ? '注册中...' : '注册'}}
+      </button>
+      
+      <!-- 协议勾选 -->
+      <view class="agreement-check">
+        <view class="checkbox-wrapper" bindtap="toggleRegisterAgreement">
+          <view class="checkbox-circle {{registerIsAgreed ? 'checkbox-checked' : ''}}">
+            <view class="checkbox-checkmark"></view>
+          </view>
+        </view>
+        <text class="agreement-text">注册即代表同意</text>
+        <text class="agreement-link" bindtap="viewUserAgreement">《用户协议》</text>
+        <text class="agreement-text">和</text>
+        <text class="agreement-link" bindtap="viewPrivacyPolicy">《隐私政策》</text>
+      </view>
+      </view>
     </view>
-  </view>
- 
-  <!-- 底部协议说明（仅在登录方式选择页面显示） -->
-  <view class="agreement-section" wx:if="{{!showAccountLogin}}">
-    <text class="agreement-text">登录即代表同意</text>
-    <text class="agreement-link" bindtap="viewUserAgreement">《用户协议》</text>
-    <text class="agreement-text">和</text>
-    <text class="agreement-link" bindtap="viewPrivacyPolicy">《隐私政策》</text>
   </view>
 </view>

@@ -1,4 +1,6 @@
 // pages/supermarket/supermarket.js
+import { request } from '../../api/index.js';
+
 Page({
   data: {
     goodsList: [],
@@ -208,75 +210,55 @@ Page({
       title: '提交中...',
     });
 
-    // 模拟网络请求
-    setTimeout(() => {
-      wx.hideLoading();
-      
-      // 保存订单到本地存储
-      this.saveOrderToStorage();
-
-      wx.showToast({
-        title: '提交成功',
-        icon: 'success'
-      });
-      
-      // 清空数据
-      this.setData({
-        goodsList: [],
-        totalPrice: 0,
-        remark: '',
-        deliveryAddress: ''
-      });
-    }, 1500);
-  },
-
-  // 保存订单到本地存储
-  saveOrderToStorage: function() {
-    const orders = wx.getStorageSync('supermarketOrders') || [];
-    const userInfo = wx.getStorageSync('userInfo') || {};
-    
-    const newOrder = {
-      id: Date.now(),
-      orderNo: 'SM' + Date.now(),
-      serviceName: '超市代买',
-      serviceType: 'supermarket',
-      createTime: new Date().toLocaleString(),
+    // 准备订单数据
+    const orderData = {
+      title: '超市代买',
+      description: `商品列表: ${this.data.goodsList.map(item => `${item.name}(${item.price}元/${item.unit})`).join(', ')}, 备注: ${this.data.remark}, 送达地址: ${this.data.deliveryAddress}`,
       price: parseFloat(this.data.totalPrice),
-      status: 'pending',
-      payStatus: 'paid',
-      publisherId: userInfo.id || 'user_' + Date.now(),
-      publisherName: userInfo.username || userInfo.name || '匿名用户',
-      acceptorId: null,
-      acceptorName: null,
-      // 超市代买特有信息
-      goodsList: this.data.goodsList,
-      remark: this.data.remark,
+      category: 'supermarket',
+      pickup_location: '超市',
+      delivery_location: this.data.deliveryAddress,
       phone: this.data.phone,
-      deliveryAddress: this.data.deliveryAddress,
-      countdown: 600,
-      acceptDeadline: new Date(Date.now() + 10 * 60 * 1000).toLocaleString()
+      special_note: this.data.remark,
+      // 扩展字段
+      goods_list: JSON.stringify(this.data.goodsList)
     };
 
-    orders.unshift(newOrder);
-    wx.setStorageSync('supermarketOrders', orders);
-    
-    console.log('超市订单保存成功:', newOrder);
-    
-    // 显示订单发布成功提示
-    wx.showModal({
-      title: '订单发布成功',
-      content: '您的超市代买订单已发布，骑手将很快接单！',
-      showCancel: false,
-      confirmText: '我知道了',
-      success: (res) => {
-        if (res.confirm) {
-          // 可以跳转到订单页面
-          wx.switchTab({
-            url: '/pages/diandan/diandan'
-          });
-        }
-      }
-    });
+    // 调用后端API创建订单
+    request('/orders/', orderData, 'POST')
+      .then(res => {
+        wx.hideLoading();
+        
+        wx.showModal({
+          title: '订单发布成功',
+          content: '您的超市代买订单已发布，骑手将很快接单！',
+          showCancel: false,
+          confirmText: '我知道了',
+          success: (res) => {
+            if (res.confirm) {
+              // 清空数据
+              this.setData({
+                goodsList: [],
+                totalPrice: 0,
+                remark: '',
+                deliveryAddress: ''
+              });
+              // 跳转到订单页面
+              wx.switchTab({
+                url: '/pages/diandan/diandan'
+              });
+            }
+          }
+        });
+      })
+      .catch(err => {
+        wx.hideLoading();
+        wx.showToast({
+          title: '提交失败，请重试',
+          icon: 'none'
+        });
+        console.error('订单提交失败:', err);
+      });
   },
 
   // 跳转到骑手申请

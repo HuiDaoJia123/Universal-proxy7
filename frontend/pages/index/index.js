@@ -16,7 +16,8 @@ Page({
         iconPath: '/images/express-icon.png', 
         bgClass: 'bg-red',
         price: '2.5元/个',
-        description: '代取快递服务，2.5元一个，特别重的包裹价格另算。'
+        description: '代取快递服务，2.5元一个，特别重的包裹价格另算。',
+        pagePath: '/pages/fetch-express/fetch-express'
       },
       { 
         id: 2, 
@@ -24,31 +25,47 @@ Page({
         iconPath: '/images/takeout-icon.png', 
         bgClass: 'bg-teal',
         price: '3元/个',
-        description: '外卖代取服务，3元一个，快速送达。'
-      },
+        description: '外卖代取服务，3元一个，快速送达。',
+        pagePath: '/pages/takeout-fetch/takeout-fetch'
+      },            
+
+
+      
       { 
         id: 3, 
         name: '超市代买', 
         iconPath: '/images/supermarket-icon.png', 
         bgClass: 'bg-blue',
         price: '按快递标准',
-        description: '超市代买服务，收费标准按照代取快递标准计算。'
+        description: '超市代买服务，收费标准按照代取快递标准计算。',
+        pagePath: '/pages/supermarket/supermarket'
       },
       { 
         id: 4, 
-        name: '悬赏任务', 
-        iconPath: '/images/task-icon.png', 
-        bgClass: 'bg-purple',
-        price: '多种选择',
-        description: '悬赏任务平台，包含代课、刷课等服务，价格合理，快速响应。'
+        name: '校园跑腿', 
+        iconPath: '/images/running-icon.png', 
+        bgClass: 'bg-orange',
+        price: '5元起',
+        description: '校园内各类跑腿服务，快速响应，价格合理。',
+        pagePath: '/pages/other-services/other-services'
       },
       { 
         id: 5, 
+        name: '二手市场', 
+        iconPath: '/images/second-hand-icon.png', 
+        bgClass: 'bg-purple',
+        price: '多种选择',
+        description: '校园跳蚤市场，二手物品交易平台，价格合理，快速响应。',
+        pagePath: '/pages/second-hand-market/second-hand-market'
+      },
+      { 
+        id: 6, 
         name: '其他服务', 
-        iconPath: '/images/zhidao-icon.png', 
+        iconPath: '/images/other-icon.png', 
         bgClass: 'bg-yellow',
         price: '多种套餐',
-        description: '送水到寝，洗衣洗鞋,打印资料,代写,万能任务等多项服务。'
+        description: '送水到寝，洗衣洗鞋,打印资料,代写,万能任务等多项服务。',
+        pagePath: '/pages/other-services/other-services'
       }
     ]
   },
@@ -117,30 +134,10 @@ Page({
   onServiceTap: function(e) {
     const service = e.currentTarget.dataset.service;
     
-    if (service.name === '超市代买') {
-      // 跳转到超市购物页面
+    if (service.pagePath) {
+      // 跳转到对应的服务页面
       wx.navigateTo({
-        url: '/pages/supermarket/supermarket'
-      });
-    } else if (service.name === '代取快递') {
-      // 跳转到代取快递页面
-      wx.navigateTo({
-        url: '/pages/fetch-express/fetch-express'
-      });
-    } else if (service.name === '外卖代取') {
-      // 跳转到外卖代取页面
-      wx.navigateTo({
-        url: '/pages/takeout-fetch/takeout-fetch'
-      });
-    } else if (service.name === '悬赏任务') {
-      // 跳转到悬赏任务页面
-      wx.navigateTo({
-        url: '/pages/reward-task/reward-task'
-      });
-    } else if (service.name === '其他服务') {
-      // 跳转到其他服务页面
-      wx.navigateTo({
-        url: '/pages/other-services/other-services'
+        url: service.pagePath
       });
     } else {
       wx.showModal({

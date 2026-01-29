@@ -1,4 +1,6 @@
 // pages/fetch-express/fetch-express.js
+import { request } from '../../api/index.js';
+
 Page({
   data: {
     // 表单数据
@@ -138,7 +140,7 @@ Page({
     } = this.data;
     
     const canSubmit = pickupAddress && pickupCode && expressCompany && 
-                     deliveryAddress && phone && deliveryTime;
+                     deliveryAddress && phone;
     
     this.setData({
       canSubmit: canSubmit
@@ -192,75 +194,49 @@ Page({
       title: '提交中...',
     });
 
-    // 模拟网络请求
-    setTimeout(() => {
-      wx.hideLoading();
-      
-      // 保存订单到本地存储
-      this.saveOrderToStorage();
-      
-      wx.showToast({
-        title: '提交成功',
-        icon: 'success'
-      });
-      
-      // 返回上一页
-      setTimeout(() => {
-        wx.navigateBack();
-      }, 1500);
-    }, 2000);
-  },
-
-  // 保存订单到本地存储
-  saveOrderToStorage: function() {
-    const orders = wx.getStorageSync('expressOrders') || [];
-    const userInfo = wx.getStorageSync('userInfo') || {};
-    
-    const newOrder = {
-      id: Date.now(),
-      orderNo: 'DD' + Date.now(),
-      serviceName: '代取快递',
-      serviceType: 'express',
-      createTime: new Date().toLocaleString(),
+    // 准备订单数据
+    const orderData = {
+      title: '代取快递',
+      description: `取件地址: ${this.data.pickupAddress}, 快递公司: ${this.data.expressCompany}, 取件码: ${this.data.pickupCode}, 送达地址: ${this.data.deliveryAddress}`,
       price: parseFloat(this.data.totalPrice),
-      status: 'pending',
-      payStatus: 'paid',
-      publisherId: userInfo.id || 'user_' + Date.now(),
-      publisherName: userInfo.username || userInfo.name || '匿名用户',
-      acceptorId: null,
-      acceptorName: null,
-      // 快递特有信息
-      pickupAddress: this.data.pickupAddress,
-      pickupCode: this.data.pickupCode,
-      expressCompany: this.data.expressCompany,
-      deliveryAddress: this.data.deliveryAddress,
+      category: 'express',
+      pickup_location: this.data.pickupAddress,
+      delivery_location: this.data.deliveryAddress,
+      pickup_code: this.data.pickupCode,
+      express_company: this.data.expressCompany,
       phone: this.data.phone,
       weight: this.data.weight,
-      specialNote: this.data.specialNote,
-      countdown: 600, // 10分钟抢单时间
-      acceptDeadline: new Date(Date.now() + 10 * 60 * 1000).toLocaleString()
+      special_note: this.data.specialNote
     };
 
-    orders.unshift(newOrder);
-    wx.setStorageSync('expressOrders', orders);
-    
-    console.log('快递订单保存成功:', newOrder);
-    
-    // 显示订单发布成功提示
-    wx.showModal({
-      title: '订单发布成功',
-      content: '您的代取快递订单已发布，骑手将很快接单！',
-      showCancel: false,
-      confirmText: '我知道了',
-      success: (res) => {
-        if (res.confirm) {
-          // 可以跳转到订单页面
-          wx.switchTab({
-            url: '/pages/diandan/diandan'
-          });
-        }
-      }
-    });
+    // 调用后端API创建订单
+    request('/orders/', orderData, 'POST')
+      .then(res => {
+        wx.hideLoading();
+        
+        wx.showModal({
+          title: '订单发布成功',
+          content: '您的代取快递订单已发布，骑手将很快接单！',
+          showCancel: false,
+          confirmText: '我知道了',
+          success: (res) => {
+            if (res.confirm) {
+              // 跳转到订单页面
+              wx.switchTab({
+                url: '/pages/diandan/diandan'
+              });
+            }
+          }
+        });
+      })
+      .catch(err => {
+        wx.hideLoading();
+        wx.showToast({
+          title: '提交失败，请重试',
+          icon: 'none'
+        });
+        console.error('订单提交失败:', err);
+      });
   },
 
   // 联系客服

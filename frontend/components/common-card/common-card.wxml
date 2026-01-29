@@ -7,6 +7,6 @@
     <view class="card-desc">{{desc}}</view>
   </view>
   <view class="card-arrow" wx:if="{{showArrow}}">
-    <image src="/images/arrow-right.png" mode="aspectFit"></image>
+    <image src="/assets/icons/arrow-right.png" mode="aspectFit"></image>
   </view>
 </view>

@@ -21,7 +21,7 @@
             mode="aspectFill"
           ></image>
           <view class="avatar-upload-btn">
-            <text class="upload-icon">📷</text>
+            <image class="upload-icon" src="/assets/icons/camera.png" mode="aspectFit"></image>
             <text class="upload-text">点击更换</text>
           </view>
         </view>
@@ -154,70 +154,14 @@
     </view>
   </scroll-view>
 
-  <!-- 学校选择器遮罩 -->
-  <view 
-    class="picker-mask"
-    wx:if="{{showSchoolSelector || showCollegeSelector || showMajorSelector}}"
-    bindtap="closeAllPickers"
-  ></view>
-
-  <!-- 学校选择器 -->
-  <view class="picker-panel" wx:if="{{showSchoolSelector}}">
-    <view class="picker-header">
-      <text class="picker-title">选择学校</text>
-      <text class="picker-close" bindtap="closeAllPickers">取消</text>
-    </view>
-    <scroll-view class="picker-list" scroll-y>
-      <view 
-        class="picker-item {{formData.school === item.name ? 'selected' : ''}}"
-        wx:for="{{schools}}"
-        wx:key="index"
-        data-index="{{index}}"
-        bindtap="selectSchool"
-      >
-        <text class="item-text">{{item.name}}</text>
-        <text class="selected-icon" wx:if="{{formData.school === item.name}}">✓</text>
-      </view>
-    </scroll-view>
-  </view>
-
-  <!-- 学院选择器 -->
-  <view class="picker-panel" wx:if="{{showCollegeSelector}}">
-    <view class="picker-header">
-      <text class="picker-title">选择学院</text>
-      <text class="picker-close" bindtap="closeAllPickers">取消</text>
-    </view>
-    <scroll-view class="picker-list" scroll-y>
-      <view 
-        class="picker-item {{formData.college === item.name ? 'selected' : ''}}"
-        wx:for="{{currentColleges}}"
-        wx:key="index"
-        data-index="{{index}}"
-        bindtap="selectCollege"
-      >
-        <text class="item-text">{{item.name}}</text>
-        <text class="selected-icon" wx:if="{{formData.college === item.name}}">✓</text>
-      </view>
-    </scroll-view>
-  </view>
-
-  <!-- 专业选择器 -->
-  <view class="picker-panel" wx:if="{{showMajorSelector}}">
-    <view class="picker-header">
-      <text class="picker-title">选择专业</text>
-      <text class="picker-close" bindtap="closeAllPickers">取消</text>
-    </view>
-    <scroll-view class="picker-list" scroll-y>
-      <view 
-        class="picker-item {{formData.major === item ? 'selected' : ''}}"
-        wx:for="{{currentMajors}}"
-        wx:key="index"
-        data-index="{{index}}"
-        bindtap="selectMajor"
-      >
-        <text class="item-text">{{item}}</text>
-        <text class="selected-icon" wx:if="{{formData.major === item}}">✓</text>
-      </view>
-    </scroll-view>
-  </view>
+  <!-- 学校选择器组件 -->
+  <school-picker 
+    id="schoolPicker"
+    selectedSchool="{{formData.school}}"
+    selectedCollege="{{formData.college}}"
+    selectedMajor="{{formData.major}}"
+    visible="{{showSchoolSelector}}"
+    bind:selectComplete="onSchoolSelectComplete"
+    bind:cancelSelect="onSchoolSelectCancel"
+  />
 </view>

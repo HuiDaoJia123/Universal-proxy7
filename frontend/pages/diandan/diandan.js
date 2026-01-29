@@ -1,4 +1,6 @@
 // pages/diandan/diandan.js
+import { request } from '../../api/index.js';
+
 Page({
   data: {
     currentTab: 'my',
@@ -66,69 +68,52 @@ Page({
     return `${year}-${month}-${day}`;
   },
 
-  // 从本地存储加载所有订单
+  // 从后端API加载所有订单
   loadOrdersFromStorage: function() {
-    const userInfo = wx.getStorageSync('userInfo') || {};
-    const currentUserId = userInfo.id;
-    
-    if (!currentUserId) {
-      console.log('用户未登录，无法加载订单');
+    // 检查登录状态
+    const token = wx.getStorageSync('token');
+    if (!token) {
+      wx.showToast({
+        title: '请先登录',
+        icon: 'none'
+      });
+      // 跳转到登录页面
+      setTimeout(() => {
+        wx.navigateTo({
+          url: '/pages/login/login'
+        });
+      }, 1500);
       return;
     }
 
-    // 从各服务加载订单
-    const expressOrders = wx.getStorageSync('expressOrders') || [];
-    const takeoutOrders = wx.getStorageSync('takeoutOrders') || [];
-    const supermarketOrders = wx.getStorageSync('supermarketOrders') || [];
-    const substituteOrders = wx.getStorageSync('substituteOrders') || [];
-    const brushOrders = wx.getStorageSync('brushOrders') || [];
-    const otherOrders = wx.getStorageSync('otherOrders') || [];
-    
-    // 合并所有订单，确保每个订单都有必要字段
-    const allOrders = [
-      ...expressOrders,
-      ...takeoutOrders,
-      ...supermarketOrders,
-      ...substituteOrders,
-      ...brushOrders,
-      ...otherOrders
-    ].map(order => {
-      // 确保每个订单都有必要的基础字段
-      return {
-        id: order.id || Date.now() + Math.random(),
-        orderNo: order.orderNo || `DD${Date.now()}`,
-        serviceName: order.serviceName || '未知服务',
-        serviceType: order.serviceType || 'other',
-        createTime: order.createTime || new Date().toLocaleString(),
-        price: order.price || 0,
-        status: order.status || 'pending',
-        payStatus: order.payStatus || 'paid',
-        publisherId: order.publisherId || currentUserId,
-        acceptorId: order.acceptorId || null,
-        countdown: order.countdown || 600,
-        acceptDeadline: order.acceptDeadline || new Date(Date.now() + 10 * 60 * 1000).toLocaleString(),
-        // 保留原有字段
-        ...order
-      };
-    });
+    // 调用后端API获取所有订单
+    request('/orders/', {}, 'GET')
+      .then(res => {
+        let orders = res.data || [];
+        
+        // 分类订单
+        const myOrders = orders.filter(order => order.is_publisher);
+        const schoolOrders = orders.filter(order => 
+          order.status === 'pending' && !order.is_publisher
+        );
+        const acceptedOrders = orders.filter(order => order.is_rider);
 
-    // 分类订单
-    const myOrders = allOrders.filter(order => order.publisherId === currentUserId);
-    const schoolOrders = allOrders.filter(order => 
-      order.status === 'pending' && order.publisherId !== currentUserId
-    );
-    const acceptedOrders = allOrders.filter(order => 
-      order.acceptorId === currentUserId
-    );
+        this.setData({
+          myOrders: myOrders,
+          schoolOrders: schoolOrders,
+          acceptedOrders: acceptedOrders
+        });
 
-    this.setData({
-      myOrders: myOrders,
-      schoolOrders: schoolOrders,
-      acceptedOrders: acceptedOrders
-    });
-
-    // 过滤订单
-    this.filterOrders();
+        // 过滤订单
+        this.filterOrders();
+      })
+      .catch(err => {
+        console.error('加载订单失败:', err);
+        wx.showToast({
+          title: '加载订单失败',
+          icon: 'none'
+        });
+      });
   },
 
   // 切换订单类型标签页
@@ -190,13 +175,13 @@ Page({
     if (currentTab === 'school') {
       // 服务类型筛选
       if (currentFilter !== 'all') {
-        filteredSchoolOrders = schoolOrders.filter(order => order.serviceType === currentFilter);
+        filteredSchoolOrders = schoolOrders.filter(order => order.category?.code === currentFilter);
       }
       
       // 按日期筛选
       if (searchDate) {
         filteredSchoolOrders = filteredSchoolOrders.filter(order => {
-          const orderDate = order.createTime.split(' ')[0];
+          const orderDate = new Date(order.created_at).toISOString().split('T')[0];
           return orderDate === searchDate;
         });
       }
@@ -223,7 +208,7 @@ Page({
     return orders.sort((a, b) => {
       if (sortType === 'time') {
         // 按创建时间倒序（最新的在前）
-        return new Date(b.createTime) - new Date(a.createTime);
+        return new Date(b.created_at) - new Date(a.created_at);
       } else if (sortType === 'price') {
         // 按价格倒序（价格高的在前）
         return b.price - a.price;
@@ -235,62 +220,16 @@ Page({
   // 启动倒计时
   startCountdown: function() {
     const that = this;
+    // 每30秒刷新一次订单数据，避免频繁请求
     this.data.countdownTimer = setInterval(() => {
       that.updateCountdowns();
-    }, 1000);
+    }, 30000);
   },
 
   // 更新所有订单的倒计时
   updateCountdowns: function() {
-    const updatedMyOrders = this.data.myOrders.map(order => {
-      if (order.countdown > 0 && (order.status === 'pending' || order.status === 'accepted')) {
-        return {
-          ...order,
-          countdown: order.countdown - 1
-        };
-      }
-      return order;
-    });
-    
-    // 更新学校订单倒计时
-    const updatedSchoolOrders = this.data.schoolOrders.map(order => {
-      if (order.countdown > 0 && order.status === 'pending') {
-        const newCountdown = order.countdown - 1;
-        // 如果倒计时结束，标记订单为过期
-        if (newCountdown <= 0) {
-          return {
-            ...order,
-            countdown: 0,
-            status: 'expired'
-          };
-        }
-        return {
-          ...order,
-          countdown: newCountdown
-        };
-      }
-      return order;
-    });
-    
-    // 更新接单订单倒计时
-    const updatedAcceptedOrders = this.data.acceptedOrders.map(order => {
-      if (order.countdown > 0 && (order.status === 'accepted' || order.status === 'in_progress')) {
-        return {
-          ...order,
-          countdown: order.countdown - 1
-        };
-      }
-      return order;
-    });
-    
-    this.setData({
-      myOrders: updatedMyOrders,
-      schoolOrders: updatedSchoolOrders,
-      acceptedOrders: updatedAcceptedOrders
-    });
-    
-    // 重新过滤订单
-    this.filterOrders();
+    // 简化处理，后端会处理倒计时逻辑，前端只需定期刷新数据
+    this.loadOrdersFromStorage();
   },
 
   // 获取状态文本
@@ -298,9 +237,9 @@ Page({
     const statusTexts = {
       'pending': '待接单',
       'accepted': '已接单',
-      'in_progress': '进行中',
+      'processing': '进行中',
       'completed': '已完成',
-      'canceled': '已取消',
+      'cancelled': '已取消',
       'expired': '已过期'
     };
     return statusTexts[status] || '未知';
@@ -310,8 +249,9 @@ Page({
   getPayStatusText: function(payStatus) {
     const payStatusTexts = {
       'paid': '已支付',
-      'unpaid': '未支付',
-      'refunded': '已退款'
+      'pending': '待支付',
+      'refunded': '已退款',
+      'cancelled': '已取消'
     };
     return payStatusTexts[payStatus] || '未知';
   },
@@ -329,7 +269,6 @@ Page({
   // 抢单
   grabOrder: function(e) {
     const order = e.currentTarget.dataset.order;
-    const that = this;
 
     // 检查是否已登录
     const userInfo = wx.getStorageSync('userInfo');
@@ -349,47 +288,32 @@ Page({
       return;
     }
 
-    // 模拟抢单确认
+    // 确认抢单
     wx.showModal({
       title: '确认接单',
-      content: `确定要接取这个${order.serviceName}订单吗？接单后需要在规定时间内完成。`,
+      content: `确定要接取这个${order.category?.name || order.serviceName}订单吗？接单后需要在规定时间内完成。`,
       success: (res) => {
         if (res.confirm) {
-          // 更新订单状态
-          this.updateOrderStatus(order.id, {
-            status: 'accepted',
-            acceptorId: userInfo.id,
-            acceptorName: userInfo.username || userInfo.name || '接单者',
-            countdown: 1800 // 30分钟处理时间
-          });
-          
-          wx.showToast({
-            title: '接单成功',
-            icon: 'success'
-          });
+          // 调用后端API抢单
+          request(`/orders/${order.id}/accept/`, {}, 'POST')
+            .then(res => {
+              wx.showToast({
+                title: '接单成功',
+                icon: 'success'
+              });
+              // 重新加载订单
+              this.loadOrdersFromStorage();
+            })
+            .catch(err => {
+              wx.showToast({
+                title: '接单失败，请重试',
+                icon: 'none'
+              });
+              console.error('抢单失败:', err);
+            });
         }
       }
     });
-  },
-
-  // 更新订单状态的通用方法
-  updateOrderStatus: function(orderId, updates) {
-    // 更新所有相关存储的订单状态
-    const storageKeys = ['expressOrders', 'takeoutOrders', 'supermarketOrders', 'substituteOrders', 'brushOrders', 'otherOrders'];
-    
-    storageKeys.forEach(key => {
-      const orders = wx.getStorageSync(key) || [];
-      const updatedOrders = orders.map(order => {
-        if (order.id === orderId) {
-          return { ...order, ...updates };
-        }
-        return order;
-      });
-      wx.setStorageSync(key, updatedOrders);
-    });
-    
-    // 重新加载订单
-    this.loadOrdersFromStorage();
   },
 
   // 取消订单
@@ -400,15 +324,23 @@ Page({
       content: '确定要取消这个订单吗？取消后款项将原路退回。',
       success: (res) => {
         if (res.confirm) {
-          this.updateOrderStatus(orderId, {
-            status: 'canceled',
-            payStatus: 'refunded'
-          });
-          
-          wx.showToast({
-            title: '订单已取消',
-            icon: 'success'
-          });
+          // 调用后端API取消订单
+          request(`/orders/${orderId}/cancel/`, {}, 'POST')
+            .then(res => {
+              wx.showToast({
+                title: '订单已取消',
+                icon: 'success'
+              });
+              // 重新加载订单
+              this.loadOrdersFromStorage();
+            })
+            .catch(err => {
+              wx.showToast({
+                title: '取消失败，请重试',
+                icon: 'none'
+              });
+              console.error('取消订单失败:', err);
+            });
         }
       }
     });
@@ -417,24 +349,24 @@ Page({
   // 开始处理订单
   startProgress: function(e) {
     const orderId = e.currentTarget.dataset.id;
-    const order = this.data.acceptedOrders.find(item => item.id === orderId);
     
-    let countdown = 7200; // 默认2小时
-    if (order.serviceType === 'courseBrush') {
-      countdown = 86400; // 刷课1天
-    } else if (order.serviceType === 'substitute') {
-      countdown = 5400; // 代课90分钟
-    }
-    
-    this.updateOrderStatus(orderId, {
-      status: 'in_progress',
-      countdown: countdown
-    });
-    
-    wx.showToast({
-      title: '开始处理订单',
-      icon: 'success'
-    });
+    // 调用后端API开始处理订单
+    request(`/orders/${orderId}/process/`, {}, 'POST')
+      .then(res => {
+        wx.showToast({
+          title: '开始处理订单',
+          icon: 'success'
+        });
+        // 重新加载订单
+        this.loadOrdersFromStorage();
+      })
+      .catch(err => {
+        wx.showToast({
+          title: '操作失败，请重试',
+          icon: 'none'
+        });
+        console.error('开始处理订单失败:', err);
+      });
   },
 
   // 确认完成
@@ -445,15 +377,23 @@ Page({
       content: '确认订单已完成吗？',
       success: (res) => {
         if (res.confirm) {
-          this.updateOrderStatus(orderId, {
-            status: 'completed',
-            countdown: 0
-          });
-          
-          wx.showToast({
-            title: '订单已完成',
-            icon: 'success'
-          });
+          // 调用后端API完成订单
+          request(`/orders/${orderId}/complete/`, {}, 'POST')
+            .then(res => {
+              wx.showToast({
+                title: '订单已完成',
+                icon: 'success'
+              });
+              // 重新加载订单
+              this.loadOrdersFromStorage();
+            })
+            .catch(err => {
+              wx.showToast({
+                title: '操作失败，请重试',
+                icon: 'none'
+              });
+              console.error('完成订单失败:', err);
+            });
         }
       }
     });

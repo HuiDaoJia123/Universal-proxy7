@@ -1,6 +1,6 @@
 {
-  "libVersion": "3.11.2",
-  "projectname": "pages",
+  "libVersion": "3.13.2",
+  "projectname": "frontend",
   "setting": {
     "urlCheck": false,
     "coverView": true,
@@ -17,6 +17,8 @@
     "showES6CompileOption": false,
     "checkInvalidKey": true,
     "ignoreDevUnusedFiles": true,
-    "bigPackageSizeSupport": false
-  }
+    "bigPackageSizeSupport": false,
+    "useIsolateContext": true
+  },
+  "condition": {}
 }

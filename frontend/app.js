@@ -190,14 +190,14 @@ App({
    */
   logout() {
     // 清除全局状态
-    this.globalData.userInfo = null;
     this.globalData.token = null;
     this.globalData.isLoggedIn = false;
     wx.removeStorageSync('token');
-    wx.removeStorageSync('userInfo');
     
-    // 同时清除AuthManager状态（保持系统一致性）
-    AuthManager.clearAllUserData();
+    // 只清除token相关数据，保留用户信息
+    wx.removeStorageSync('accessToken');
+    wx.removeStorageSync('refreshToken');
+    wx.removeStorageSync('tokenExpireTime');
     
     console.log('用户已登出（全局方法）');
   },

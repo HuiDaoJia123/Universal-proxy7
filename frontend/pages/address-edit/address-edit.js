@@ -242,5 +242,75 @@ Page({
     }, () => {
       this.validateForm();
     });
+  },
+
+  // 地图授权相关事件处理
+  onLocationSuccess(e) {
+    const { locationInfo } = e.detail;
+    console.log('位置获取成功:', locationInfo);
+    
+    // 使用微信内置的逆地理编码功能获取详细地址
+    this.reverseGeocode(locationInfo.latitude, locationInfo.longitude);
+  },
+  
+  // 逆地理编码，将经纬度转换为详细地址
+  reverseGeocode(latitude, longitude) {
+    const that = this;
+    
+    wx.showLoading({ title: '正在获取地址...' });
+    
+    wx.request({
+      url: `https://apis.map.qq.com/ws/geocoder/v1/`,
+      method: 'GET',
+      data: {
+        location: `${latitude},${longitude}`,
+        key: 'OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77', // 腾讯地图API密钥，仅用于示例
+        get_poi: 1 // 返回周边POI信息
+      },
+      success(res) {
+        if (res.data.status === 0) {
+          const result = res.data.result;
+          const addressComponent = result.address_component;
+          
+          // 自动填充地址信息
+          that.setData({
+            'formData.province': addressComponent.province || '',
+            'formData.city': addressComponent.city || '',
+            'formData.district': addressComponent.district || '',
+            'formData.detail': result.address || '',
+            region: [
+              addressComponent.province || '',
+              addressComponent.city || '',
+              addressComponent.district || ''
+            ]
+          });
+          
+          that.validateForm();
+          wx.showToast({ title: '地址自动填充成功', icon: 'success' });
+        } else {
+          console.error('逆地理编码失败:', res.data.message);
+          wx.showToast({ title: '地址获取失败', icon: 'error' });
+        }
+      },
+      fail(err) {
+        console.error('调用逆地理编码API失败:', err);
+        wx.showToast({ title: '网络请求失败', icon: 'error' });
+      },
+      complete() {
+        wx.hideLoading();
+      }
+    });
+  },
+
+  onLocationFail(e) {
+    const { error } = e.detail;
+    console.error('位置获取失败:', error);
+    wx.showToast({ title: '位置获取失败，请重试', icon: 'none' });
+  },
+
+  onAuthFail(e) {
+    const { error } = e.detail;
+    console.error('授权失败:', error);
+    wx.showToast({ title: '授权失败，请在设置中开启位置权限', icon: 'none' });
   }
 });

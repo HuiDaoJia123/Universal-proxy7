@@ -1,0 +1,67 @@
+<!--pages/second-hand-market/second-hand-market.wxml-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header-section">
+    <text class="title">校园跳蚤市场</text>
+    <text class="subtitle">二手物品交易平台</text>
+  </view>
+
+  <!-- 发布按钮 -->
+  <view class="publish-btn" bindtap="publishItem">
+    <text class="publish-text">+ 发布物品</text>
+  </view>
+
+  <!-- 物品列表 -->
+  <view class="items-section">
+    <block wx:if="{{items.length > 0}}">
+      <view 
+        wx:for="{{items}}" 
+        wx:key="{{item.id}}" 
+        class="item-card" 
+        bindtap="viewItemDetail" 
+        data-item-id="{{item.id}}"
+      >
+        <!-- 物品图片 -->
+        <view class="item-image">
+          <image src="{{item.images[0] || 'https://via.placeholder.com/150'}}" mode="aspectFill"></image>
+        </view>
+
+        <!-- 物品信息 -->
+        <view class="item-info">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-description">{{item.description}}</text>
+          <view class="item-meta">
+            <text class="item-price">¥{{item.price}}</text>
+            <text class="item-condition">{{getConditionText(item.condition)}}</text>
+          </view>
+          <view class="item-status">
+            <text wx:if="{{item.status === 'pending'}}" class="status-pending">审核中</text>
+            <text wx:elif="{{item.status === 'rejected'}}" class="status-rejected">审核失败</text>
+            <text wx:else class="status-approved">
+              {{item.is_sold ? '已售出' : '在售'}}
+            </text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 空状态 -->
+    <view wx:else class="empty-state">
+      <text class="empty-text">暂无二手物品</text>
+      <text class="empty-hint">快来发布你的第一件物品吧！</text>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="loading-more" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+    <view class="no-more" wx:elif="{{!hasMore && items.length > 0}}">
+      <text>没有更多物品了</text>
+    </view>
+  </view>
+
+  <!-- 校园代帮入口 -->
+  <view class="study-service-entry fixed-bottom" bindtap="goToStudyServices">
+    <text class="study-service-text">我不想学习了，校园代棒棒我</text>
+  </view>
+</view>

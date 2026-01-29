@@ -1,4 +1,6 @@
 // pages/other-services/other-services.js
+import { request } from '../../api/index.js';
+
 Page({
   data: {
     services: [
@@ -63,14 +65,21 @@ Page({
       requirements: '',
       address: '',
       phone: '',
+      expectedDate: '',
       expectedTime: '',
       remarks: ''
     },
     totalPrice: 0,
-    isFormValid: false
+    isFormValid: false,
+    today: ''
   },
 
   onLoad: function (options) {
+    // 设置当前日期为默认开始日期
+    this.setData({
+      today: this.getTodayDate()
+    });
+    
     // 尝试自动填充用户信息
     this.autoFillFromProfile();
     
@@ -81,12 +90,23 @@ Page({
     console.log('其他服务页面显示');
   },
 
+  // 获取当前日期
+  getTodayDate: function() {
+    const date = new Date();
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  },
+
   // 从个人信息自动填充
   autoFillFromProfile: function() {
     const userInfo = wx.getStorageSync('userInfo') || {};
+    const addressInfo = wx.getStorageSync('defaultAddress') || {};
     
     this.setData({
-      'formData.phone': userInfo.phone || ''
+      'formData.phone': userInfo.phone || '',
+      'formData.address': addressInfo.detailAddress || ''
     });
   },
 
@@ -128,6 +148,13 @@ Page({
     });
   },
 
+  // 选择期望日期
+  onDateChange: function(e) {
+    this.setData({
+      'formData.expectedDate': e.detail.value
+    });
+  },
+
   // 选择期望时间
   onTimeChange: function(e) {
     this.setData({
@@ -151,7 +178,7 @@ Page({
                    requirements.trim() && 
                    address.trim() && 
                    phone.trim() && 
-                   phone.length === 11;
+                   this.validatePhone(phone);
     
     this.setData({
       isFormValid: isValid
@@ -194,61 +221,45 @@ Page({
       title: '提交中...',
     });
 
-    // 模拟提交到服务器
-    setTimeout(() => {
-      wx.hideLoading();
-
-      // 保存订单到本地存储
-      this.saveOrderToStorage();
-
-      wx.showModal({
-        title: '提交成功',
-        content: '您的服务申请已提交！客服将在24小时内联系您确认订单详情。',
-        showCancel: false,
-        confirmText: '我知道了',
-        success: (res) => {
-          if (res.confirm) {
-            // 返回首页
-            wx.switchTab({
-              url: '/pages/index/index'
-            });
-          }
-        }
-      });
-    }, 2000);
-  },
-
-  // 保存订单到本地存储
-  saveOrderToStorage: function() {
-    const orders = wx.getStorageSync('otherOrders') || [];
-    const userInfo = wx.getStorageSync('userInfo') || {};
-    
-    const newOrder = {
-      id: Date.now(),
-      orderNo: 'OT' + Date.now(),
-      serviceName: this.data.selectedService.name,
-      serviceType: 'other',
-      createTime: new Date().toLocaleString(),
-      price: this.data.totalPrice,
-      status: 'pending',
-      payStatus: 'paid',
-      publisherId: userInfo.id || 'user_' + Date.now(),
-      publisherName: userInfo.username || userInfo.name || '匿名用户',
-      acceptorId: null,
-      acceptorName: null,
-      // 其他服务特有信息
-      requirements: this.data.formData.requirements,
-      address: this.data.formData.address,
+    // 准备订单数据
+    const orderData = {
+      title: this.data.selectedService.name,
+      description: `需求描述: ${this.data.formData.requirements}, 地址: ${this.data.formData.address}, 期望日期: ${this.data.formData.expectedDate}, 期望时间: ${this.data.formData.expectedTime}, 备注: ${this.data.formData.remarks}`,
+      price: parseFloat(this.data.totalPrice),
+      category: 'other',
+      pickup_location: this.data.formData.address,
+      delivery_location: this.data.formData.address,
       phone: this.data.formData.phone,
-      expectedTime: this.data.formData.expectedTime,
-      remarks: this.data.formData.remarks,
-      countdown: 600,
-      acceptDeadline: new Date(Date.now() + 10 * 60 * 1000).toLocaleString()
+      special_note: `${this.data.formData.remarks}，期望日期: ${this.data.formData.expectedDate}，期望时间: ${this.data.formData.expectedTime}`
     };
 
-    orders.unshift(newOrder);
-    wx.setStorageSync('otherOrders', orders);
-    
-    console.log('其他服务订单保存成功:', newOrder);
+    // 调用后端API创建订单
+    request('/orders/', orderData, 'POST')
+      .then(res => {
+        wx.hideLoading();
+        
+        wx.showModal({
+          title: '提交成功',
+          content: '您的服务申请已提交！骑手将很快接单！',
+          showCancel: false,
+          confirmText: '我知道了',
+          success: (res) => {
+            if (res.confirm) {
+              // 跳转到订单页面
+              wx.switchTab({
+                url: '/pages/diandan/diandan'
+              });
+            }
+          }
+        });
+      })
+      .catch(err => {
+        wx.hideLoading();
+        wx.showToast({
+          title: '提交失败，请重试',
+          icon: 'none'
+        });
+        console.error('订单提交失败:', err);
+      });
   }
 });

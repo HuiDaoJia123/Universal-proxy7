@@ -167,38 +167,56 @@ Page({
     wx.showLoading({
       title: '提交中...'
     });
- 
-    // 保存订单到本地存储
-    const orders = wx.getStorageSync('courseBrushOrders') || [];
-    const userInfo = wx.getStorageSync('userInfo') || {};
-    const newOrder = {
-      id: Date.now(),
-      orderNo: 'SK' + Date.now(),
-      createTime: new Date().toLocaleString(),
-      ...this.data.formData,
-      additionalServices: this.data.additionalServices,
-      price: this.data.totalPrice,
-      commissionRate: this.data.commissionRate,
-      platformCommission: this.data.platformCommission,
-      riderEarnings: this.data.riderEarnings,
-      status: 'pending',
-      publisherId: userInfo.id || 'user_' + Date.now(),
-      publisherName: userInfo.username || userInfo.name || '匿名用户'
+
+    // 准备订单数据
+    const orderData = {
+      title: '刷课服务',
+      description: `科目: ${this.data.formData.subject}, 平台账号: ${this.data.formData.platformAccount}, 备注: ${this.data.formData.remark}`,
+      price: parseFloat(this.data.totalPrice),
+      category: 'courseBrush',
+      pickup_location: this.data.formData.school,
+      delivery_location: this.data.formData.school,
+      phone: this.data.formData.phone,
+      special_note: this.data.formData.remark,
+      // 扩展字段
+      subject: this.data.formData.subject,
+      student_name: this.data.formData.studentName,
+      student_id: this.data.formData.studentId,
+      platform_account: this.data.formData.platformAccount,
+      additional_services: JSON.stringify(this.data.additionalServices)
     };
- 
-    orders.unshift(newOrder);
-    wx.setStorageSync('courseBrushOrders', orders);
- 
-    wx.hideLoading();
-    wx.showToast({
-      title: '订单提交成功',
-      icon: 'success'
-    });
- 
-    setTimeout(() => {
-      wx.switchTab({
-        url: '/pages/diandan/diandan'
+
+    // 调用后端API创建订单
+    api.request('/orders/', orderData, 'POST')
+      .then(response => {
+        wx.hideLoading();
+        
+        wx.showToast({
+          title: '订单提交成功',
+          icon: 'success'
+        });
+
+        wx.showModal({
+          title: '订单发布成功',
+          content: '您的刷课服务订单已发布，刷课同学将很快接单！',
+          showCancel: false,
+          confirmText: '我知道了',
+          success: (res) => {
+            if (res.confirm) {
+              wx.switchTab({
+                url: '/pages/diandan/diandan'
+              });
+            }
+          }
+        });
+      })
+      .catch(error => {
+        wx.hideLoading();
+        console.error('订单提交失败:', error);
+        wx.showToast({
+          title: '发布失败，请重试',
+          icon: 'none'
+        });
       });
-    }, 1500);
   }
 });

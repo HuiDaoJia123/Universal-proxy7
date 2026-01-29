@@ -1,4 +1,14 @@
 <view class="container">
+  <!-- 地图授权组件 -->
+  <map-auth 
+    mapType="baidu" 
+    showButton="true" 
+    buttonText="授权位置权限以自动填充地址"
+    bind:locationSuccess="onLocationSuccess"
+    bind:locationFail="onLocationFail"
+    bind:authFail="onAuthFail"
+  />
+  
   <form bindsubmit="saveAddress">
     <view class="form-section">
       <view class="form-item">

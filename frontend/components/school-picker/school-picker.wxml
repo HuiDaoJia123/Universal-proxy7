@@ -1,0 +1,96 @@
+<!-- components/school-picker/school-picker.wxml -->
+<view class="school-picker-container" wx:if="{{visible}}">
+  <!-- 遮罩层 -->
+  <view class="picker-mask" bindtap="cancelSelect"></view>
+  
+  <!-- 选择器面板 -->
+  <view class="picker-panel">
+    <!-- 头部 -->
+    <view class="picker-header">
+      <text class="picker-back" bindtap="goBack">{{selectStage === 'school' ? '取消' : '返回'}}</text>
+      <text class="picker-title">
+        {{selectStage === 'school' ? '选择学校' : 
+          selectStage === 'college' ? '选择学院' : '选择专业'}}
+      </text>
+      <text class="picker-empty"></text> <!-- 占位，使标题居中 -->
+    </view>
+    
+    <!-- 搜索框（仅在选择学校阶段显示） -->
+    <view class="search-container" wx:if="{{selectStage === 'school'}}">
+      <image src="/assets/icons/search.png" class="search-icon"></image>
+      <input 
+        class="search-input" 
+        placeholder="搜索学校名称" 
+        bindinput="onSchoolSearch"
+        value="{{schoolSearchText}}"
+        focus="true"
+      />
+      <text class="clear-search" bindtap="clearSchoolSearch" wx:if="{{schoolSearchText}}">×</text>
+    </view>
+    
+    <!-- 学校列表 -->
+    <scroll-view class="picker-list" scroll-y wx:if="{{selectStage === 'school'}}">
+      <!-- 加载中状态 -->
+      <view class="loading-state" wx:if="{{loading}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载学校数据中...</text>
+      </view>
+      
+      <!-- 错误状态 -->
+      <view class="error-state" wx:elif="{{error}}">
+        <image src="/assets/icons/error.png" class="error-icon"></image>
+        <text class="error-text">加载失败</text>
+        <text class="error-hint">请检查网络连接后重试</text>
+        <button class="retry-button" bindtap="reloadData">重新加载</button>
+      </view>
+      
+      <!-- 学校列表 -->
+      <block wx:elif="{{!loading && !error}}">
+        <view 
+          class="picker-item {{selectedSchool === item.name ? 'selected' : ''}}"
+          wx:for="{{filteredSchools}}"
+          wx:key="index"
+          data-index="{{index}}"
+          bindtap="selectSchool"
+        >
+          <text class="item-text">{{item.name}}</text>
+          <text class="selected-icon" wx:if="{{selectedSchool === item.name}}">✓</text>
+        </view>
+        <!-- 搜索结果为空时显示 -->
+        <view class="empty-result" wx:if="{{filteredSchools.length === 0}}">
+          <image src="/assets/icons/empty.png" class="empty-icon"></image>
+          <text class="empty-text">未找到匹配的学校</text>
+          <text class="empty-hint">请尝试其他关键词</text>
+        </view>
+      </block>
+    </scroll-view>
+    
+    <!-- 学院列表 -->
+    <scroll-view class="picker-list" scroll-y wx:if="{{selectStage === 'college'}}">
+      <view 
+        class="picker-item {{selectedCollege === item.name ? 'selected' : ''}}"
+        wx:for="{{currentColleges}}"
+        wx:key="index"
+        data-index="{{index}}"
+        bindtap="selectCollege"
+      >
+        <text class="item-text">{{item.name}}</text>
+        <text class="selected-icon" wx:if="{{selectedCollege === item.name}}">✓</text>
+      </view>
+    </scroll-view>
+    
+    <!-- 专业列表 -->
+    <scroll-view class="picker-list" scroll-y wx:if="{{selectStage === 'major'}}">
+      <view 
+        class="picker-item {{selectedMajor === item ? 'selected' : ''}}"
+        wx:for="{{currentMajors}}"
+        wx:key="index"
+        data-index="{{index}}"
+        bindtap="selectMajor"
+      >
+        <text class="item-text">{{item}}</text>
+        <text class="selected-icon" wx:if="{{selectedMajor === item}}">✓</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

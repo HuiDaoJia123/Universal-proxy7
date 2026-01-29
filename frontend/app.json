@@ -33,10 +33,12 @@
     "pages/apply-brusher/apply-brusher",
     "pages/chat/chat",
     "pages/agreement/agreement",
-    "pages/announcement/announcement"
-
-
-  
+    "pages/announcement/announcement",
+    "pages/second-hand-market/second-hand-market",
+    "pages/second-hand-detail/second-hand-detail",
+    "pages/second-hand-publish/second-hand-publish",
+    "pages/second-hand-home/second-hand-home",
+    "pages/second-hand-profile/second-hand-profile"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -46,9 +48,7 @@
     "enablePullDownRefresh": false
   },
   
-  "usingComponents": {
-    "van-count-down": "@vant/weapp/count-down/index"
-  },
+  
   
   "tabBar": {
     "color": "#888",
@@ -77,5 +77,10 @@
     ]
   },
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于获取您的位置信息，以便自动填充地址和为骑手匹配附近订单"
+    }
+  }
 }

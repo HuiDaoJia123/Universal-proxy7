@@ -85,7 +85,13 @@ Page({
       totalGrabs: 0,
       incompleteCount: 0,
       canGrab: true
-    }
+    },
+    
+    // 邀请码相关
+    userInviteCode: '',
+    inviteCodeInput: '',
+    inviteCodeBound: false,
+    boundInviteCode: ''
   },
 
   // ==================== 生命周期函数 ====================
@@ -101,6 +107,8 @@ Page({
       this.updatePageTexts();
       // 加载骑手设置
       this.loadRiderSettings();
+      // 加载邀请码信息
+      this.loadInviteCode();
     }, 100);
   },
 
@@ -601,5 +609,62 @@ Page({
         }
       }
     });
+  },
+
+  // ==================== 邀请码功能 ====================
+  
+  // 加载邀请码信息
+  loadInviteCode: function() {
+    // 模拟从后端获取邀请码信息
+    // 实际项目中应该调用API获取
+    setTimeout(() => {
+      this.setData({
+        userInviteCode: 'INV' + Math.floor(Math.random() * 1000000).toString().padStart(6, '0'),
+        inviteCodeBound: false, // 模拟未绑定邀请码
+        boundInviteCode: ''
+      });
+    }, 500);
+  },
+
+  // 复制邀请码
+  copyInviteCode: function() {
+    const inviteCode = this.data.userInviteCode;
+    if (inviteCode) {
+      wx.setClipboardData({
+        data: inviteCode,
+        success: () => {
+          wx.showToast({ title: '邀请码已复制', icon: 'success' });
+        }
+      });
+    }
+  },
+
+  // 处理邀请码输入
+  onInviteCodeInput: function(e) {
+    this.setData({
+      inviteCodeInput: e.detail.value
+    });
+  },
+
+  // 绑定邀请码
+  bindInviteCode: function() {
+    const inviteCode = this.data.inviteCodeInput.trim();
+    if (!inviteCode) {
+      wx.showToast({ title: '请输入邀请码', icon: 'none' });
+      return;
+    }
+
+    // 模拟绑定邀请码的API调用
+    wx.showLoading({ title: '绑定中...' });
+
+    setTimeout(() => {
+      wx.hideLoading();
+      this.setData({
+        inviteCodeBound: true,
+        boundInviteCode: inviteCode,
+        inviteCodeInput: ''
+      });
+      wx.showToast({ title: '邀请码绑定成功', icon: 'success' });
+    }, 1500);
   }
 });

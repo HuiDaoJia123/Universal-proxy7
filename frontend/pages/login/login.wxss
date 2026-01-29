@@ -1,11 +1,23 @@
 /* pages/login/login.wxss */
 .container {
-  background-color: #ffffff;
+  background-color: #fafafa;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 60rpx 30rpx;
+  padding: 40rpx 30rpx 60rpx;
+}
+
+/* 账号登录容器 */
+.account-login-container {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: 20rpx;
+  padding: 0 30rpx 40rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.04);
 }
  
 /* 顶部区域 */
@@ -55,37 +67,48 @@
 .method-item {
   display: flex;
   align-items: center;
-  padding: 32rpx 24rpx;
+  padding: 36rpx 32rpx;
   background: #ffffff;
-  border-radius: 16rpx;
-  margin-bottom: 24rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
-  border: 1rpx solid #f5f5f5;
-  transition: all 0.3s;
+  border-radius: 20rpx;
+  margin-bottom: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.06);
+  border: 2rpx solid #f0f0f0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
- 
+
 .method-item:active {
-  background-color: #fafafa;
-  transform: scale(0.98);
+  background-color: #f8f8f8;
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
 }
- 
+
 .method-icon {
-  width: 48rpx;
-  height: 48rpx;
-  margin-right: 24rpx;
+  width: 52rpx;
+  height: 52rpx;
+  margin-right: 28rpx;
+  transition: transform 0.2s ease;
 }
- 
+
+.method-item:active .method-icon {
+  transform: scale(0.95);
+}
+
 .method-name {
   flex: 1;
-  font-size: 32rpx;
+  font-size: 34rpx;
   color: #333;
   font-weight: 500;
 }
- 
+
 .method-arrow {
-  width: 32rpx;
-  height: 32rpx;
-  opacity: 0.3;
+  width: 36rpx;
+  height: 36rpx;
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+}
+
+.method-item:active .method-arrow {
+  opacity: 0.6;
 }
  
 .method-button {
@@ -98,9 +121,33 @@
   background: transparent;
   border: none;
   font-size: 32rpx;
-  color: #333;
-  text-align: left;
-  line-height: normal;
+}
+
+/* ======== 注册表单样式 ======== */
+
+/* 验证码按钮样式 */
+.verify-code-btn {
+  width: 160rpx;
+  height: 60rpx;
+  font-size: 24rpx;
+  line-height: 60rpx;
+  border-radius: 8rpx;
+  margin-left: 20rpx;
+}
+
+.verify-code-btn-active {
+  background-color: #3370ff;
+  color: white;
+}
+
+.verify-code-btn-disabled {
+  background-color: #f5f5f5;
+  color: #999;
+}
+
+/* 验证码输入框 */
+.verify-field {
+  width: 100%;
 }
  
 .method-button::after {
@@ -117,6 +164,56 @@
   color: #999 !important;
 }
  
+/* ======== 标签页样式 ======== */
+
+.tab-container {
+  display: flex;
+  margin-bottom: 50rpx;
+  border-bottom: 2rpx solid #f5f5f5;
+  background-color: #ffffff;
+  border-radius: 12rpx 12rpx 0 0;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 28rpx 0;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.tab-item-active {
+  color: #00982D;
+}
+
+.tab-item-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100rpx;
+  height: 4rpx;
+  background-color: #00982D;
+  border-radius: 2rpx;
+}
+
+.tab-text {
+  font-size: 34rpx;
+  font-weight: 500;
+  color: #666;
+  transition: color 0.3s;
+}
+
+.tab-item-active .tab-text {
+  color: #00982D;
+  font-weight: bold;
+}
+
+.tab-item:active {
+  background-color: #f8f8f8;
+}
+
 /* 账号登录容器 */
 .account-login-container {
   width: 100%;
@@ -129,20 +226,28 @@
 .back-bar {
   display: flex;
   align-items: center;
-  padding: 20rpx 0 40rpx;
-  margin-bottom: 20rpx;
+  padding: 40rpx 0 20rpx;
+  margin-bottom: 10rpx;
+  transition: all 0.2s ease;
 }
- 
+
+.back-bar:active {
+  opacity: 0.7;
+  transform: translateX(-4rpx);
+}
+
 .back-icon {
-  width: 40rpx;
-  height: 40rpx;
+  width: 44rpx;
+  height: 44rpx;
   margin-right: 12rpx;
-  opacity: 0.6;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
 }
- 
+
 .back-text {
-  font-size: 28rpx;
-  color: #666;
+  font-size: 30rpx;
+  color: #333;
+  font-weight: 500;
 }
  
 /* 登录标题 */
@@ -165,18 +270,21 @@
 .input-wrapper {
   display: flex;
   align-items: center;
-  background: #f8f8f8;
+  background: #ffffff;
   border-radius: 16rpx;
   padding: 28rpx 24rpx;
-  margin-bottom: 24rpx;
-  border: 2rpx solid transparent;
-  transition: all 0.3s;
+  margin-bottom: 28rpx;
+  border: 2rpx solid #e0e0e0;
+  transition: all 0.3s ease;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
 }
- 
+
+.input-wrapper:focus-within,
 .input-wrapper-focus {
   background: #ffffff;
   border-color: #00982D;
-  box-shadow: 0 0 0 4rpx rgba(0, 152, 45, 0.1);
+  box-shadow: 0 0 0 4rpx rgba(0, 152, 45, 0.1), 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  transform: translateY(-1rpx);
 }
  
 .input-left {
@@ -232,59 +340,142 @@
   color: #999;
   margin-top: 40rpx;
   border: none;
-  transition: all 0.3s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
- 
+
 .login-submit-btn-active {
   background: linear-gradient(135deg, #00982D 0%, #00c853 100%);
   color: #ffffff;
   box-shadow: 0 8rpx 24rpx rgba(0, 152, 45, 0.3);
 }
- 
+
 .login-submit-btn-active:active {
   transform: scale(0.98);
   opacity: 0.9;
 }
- 
+
 .login-submit-btn:disabled {
   background: linear-gradient(135deg, #d9d9d9 0%, #e8e8e8 100%);
   color: #999;
   box-shadow: none;
   transform: none;
 }
- 
+
 .login-submit-btn::after {
+  border: none;
+}
+
+/* 注册按钮 */
+.register-submit-btn {
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, #d9d9d9 0%, #e8e8e8 100%);
+  border-radius: 48rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #999;
+  margin-top: 40rpx;
+  border: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.register-submit-btn-active {
+  background: linear-gradient(135deg, #3370ff 0%, #5c8aff 100%);
+  color: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(51, 112, 255, 0.3);
+}
+
+.register-submit-btn-active:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.register-submit-btn:disabled {
+  background: linear-gradient(135deg, #d9d9d9 0%, #e8e8e8 100%);
+  color: #999;
+  box-shadow: none;
+  transform: none;
+}
+
+.register-submit-btn::after {
   border: none;
 }
  
 /* 协议勾选 */
 .agreement-check {
   display: flex;
-  align-items: center;
-  margin-top: 32rpx;
+  align-items: flex-start;
+  margin-top: 40rpx;
   padding: 0 8rpx;
   flex-wrap: wrap;
+  line-height: 42rpx;
 }
- 
+
 .checkbox-wrapper {
   margin-right: 12rpx;
-  padding: 8rpx;
+  padding: 4rpx;
+  margin-top: 3rpx;
+  cursor: pointer;
 }
- 
-.checkbox-icon {
-  width: 36rpx;
-  height: 36rpx;
+
+/* 圆形勾选框 */
+.checkbox-circle {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  border: 2rpx solid #d0d0d0;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  position: relative;
 }
- 
+
+.checkbox-circle.checkbox-checked {
+  background-color: #00982D;
+  border-color: #00982D;
+  box-shadow: 0 2rpx 8rpx rgba(0, 152, 45, 0.3);
+}
+
+/* 勾选标记 */
+.checkbox-checkmark {
+  width: 20rpx;
+  height: 10rpx;
+  border: solid #ffffff;
+  border-width: 0 0 3rpx 3rpx;
+  transform: rotate(-45deg);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.checkbox-circle.checkbox-checked .checkbox-checkmark {
+  opacity: 1;
+}
+
+/* 点击效果 */
+.checkbox-wrapper:active .checkbox-circle {
+  transform: scale(0.95);
+}
+
 .agreement-text {
-  font-size: 24rpx;
-  color: #999;
+  font-size: 26rpx;
+  color: #666;
+  line-height: 42rpx;
 }
- 
+
 .agreement-link {
-  font-size: 24rpx;
+  font-size: 26rpx;
   color: #00982D;
-  margin: 0 4rpx;
+  margin: 0 6rpx;
+  text-decoration: underline;
+  text-decoration-thickness: 1rpx;
+  transition: color 0.2s ease;
+}
+
+.agreement-link:active {
+  color: #006821;
+  opacity: 0.8;
 }
  
 /* 底部协议说明 */

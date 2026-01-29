@@ -98,7 +98,7 @@
         <text class="user-phone">{{userInfo.phone}}</text>
       </view>
       <view class="edit-btn" bindtap="editProfile">
-        <image class="edit-icon" src="/images/icon-edit.png"></image>
+        <text class="edit-text">编辑</text>
       </view>
     </view>
  

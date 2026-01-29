@@ -3,34 +3,8 @@
 // 版本1：独立的API函数（使用常量BASE_URL）
 const BASE_URL = 'https://xwydservice.cn/api';
 
-// 临时AuthManager，如果没有独立的auth.js文件
-const AuthManager = {
-  getUserToken: function() {
-    return wx.getStorageSync('token') || '';
-  },
-  
-  getAccessToken: function() {
-    return wx.getStorageSync('token') || '';
-  },
-  
-  saveUserInfo: function(user, token) {
-    wx.setStorageSync('userInfo', user);
-    wx.setStorageSync('token', token);
-    wx.setStorageSync('userId', user.id);
-  },
-  
-  updateUserInfo: function(userData) {
-    const userInfo = wx.getStorageSync('userInfo') || {};
-    Object.assign(userInfo, userData);
-    wx.setStorageSync('userInfo', userInfo);
-  },
-  
-  clearAllUserData: function() {
-    wx.removeStorageSync('userInfo');
-    wx.removeStorageSync('token');
-    wx.removeStorageSync('userId');
-  }
-};
+// 导入真实的AuthManager
+const AuthManager = require('./auth.js');
 
 /**
  * 封装 wx.request，自动添加认证头
@@ -54,77 +28,257 @@ function request(url, data = {}, method = 'GET', options = {}) {
           return;
         }
         
-        // 显示 loading 提示框（可配置不显示）
-        if (!options.hideLoading) {
-          wx.showLoading({
-            title: options.loadingText || '加载中...',
-          });
-        }
-
-        wx.request({
-          url: `${BASE_URL}${url}`,
-          data: data,
-          method: method,
-          timeout: options.timeout || 10000,
-          header: {
-            'Content-Type': 'application/json',
-            'Authorization': AuthManager.getUserToken() || '',
-            ...options.headers
-          },
-          success(res) {
-            if (res.statusCode === 200) {
-              if (res.data.code === 200) {
-                resolve(res.data);
-              } else {
-                if (res.data.code === 401) {
-                  AuthManager.clearAllUserData();
-                  wx.showToast({
-                    title: '登录已过期，请重新登录',
-                    icon: 'none'
-                  });
-                  setTimeout(() => {
-                    wx.redirectTo({
-                      url: '/pages/login/login'
-                    });
-                  }, 1500);
-                } else {
-                  wx.showToast({
-                    title: res.data.msg || '请求失败',
-                    icon: 'none'
-                  });
-                }
-                reject(res.data);
+        // 检查并刷新token
+        AuthManager.checkAndRefreshTokenIfNeeded()
+          .then(() => {
+            // 显示 loading 提示框（可配置不显示）
+            let loadingShown = false;
+            if (!options.hideLoading) {
+              try {
+                wx.showLoading({
+                  title: options.loadingText || '加载中...',
+                });
+                loadingShown = true;
+              } catch (e) {
+                console.error('显示loading失败:', e);
               }
-            } else {
+            }
+
+            wx.request({
+              url: `${BASE_URL}${url}`,
+              data: data,
+              method: method,
+              timeout: options.timeout || 10000,
+              header: {
+                'Content-Type': 'application/json',
+                'Authorization': (options.skipAuth ? '' : AuthManager.getAccessToken() ? `Bearer ${AuthManager.getAccessToken()}` : ''),
+                ...options.headers
+              },
+              success(res) {
+                if (res.statusCode === 200) {
+                  if (res.data.code === 200) {
+                    // 成功时不需要showToast，需要手动hideLoading
+                    if (loadingShown) {
+                      try {
+                        wx.hideLoading();
+                        loadingShown = false;
+                      } catch (e) {
+                        console.error('隐藏loading失败:', e);
+                      }
+                    }
+                    resolve(res.data);
+                  } else {
+                    // 失败时showToast会自动隐藏loading
+                    if (loadingShown) {
+                      try {
+                        wx.hideLoading();
+                        loadingShown = false;
+                      } catch (e) {
+                        console.error('隐藏loading失败:', e);
+                      }
+                    }
+                    if (res.data.code === 401) {
+                      // 只清除token相关数据，保留用户信息
+                      wx.showToast({
+                        title: '登录已过期，请重新登录',
+                        icon: 'none'
+                      });
+                      setTimeout(() => {
+                        wx.redirectTo({
+                          url: '/pages/login/login'
+                        });
+                      }, 1500);
+                    } else {
+                      wx.showToast({
+                        title: res.data.msg || '请求失败',
+                        icon: 'none'
+                      });
+                    }
+                    reject(res.data);
+                  }
+                } else {
+                  // 失败时showToast会自动隐藏loading
+                  if (loadingShown) {
+                    try {
+                      wx.hideLoading();
+                      loadingShown = false;
+                    } catch (e) {
+                      console.error('隐藏loading失败:', e);
+                    }
+                  }
+                  wx.showToast({
+                    title: `请求错误: ${res.statusCode}`,
+                    icon: 'none'
+                  });
+                  reject(res);
+                }
+              },
+              fail(err) {
+                console.error('网络请求失败:', err);
+                
+                // 失败时先隐藏loading
+                if (loadingShown) {
+                  try {
+                    wx.hideLoading();
+                    loadingShown = false;
+                  } catch (e) {
+                    console.error('隐藏loading失败:', e);
+                  }
+                }
+                
+                let errorMessage = options.errorMessage || '网络请求失败';
+                if (err.errMsg && err.errMsg.includes('timeout')) {
+                  errorMessage = '请求超时，请重试';
+                } else if (err.errMsg && err.errMsg.includes('connection refused')) {
+                  errorMessage = '服务器连接失败，请检查服务器状态';
+                }
+                
+                wx.showToast({
+                  title: errorMessage,
+                  icon: 'none'
+                });
+                reject(err);
+              },
+              complete() {
+                // 确保只有在loadingShown为true时才调用hideLoading
+                // 避免在showToast已经隐藏loading的情况下重复调用
+                if (loadingShown) {
+                  try {
+                    wx.hideLoading();
+                    loadingShown = false;
+                  } catch (e) {
+                    console.error('隐藏loading失败:', e);
+                  }
+                }
+              }
+            });
+          })
+          .catch((refreshError) => {
+            console.error('Token刷新失败:', refreshError);
+            if (refreshError.needLogin) {
               wx.showToast({
-                title: `请求错误: ${res.statusCode}`,
+                title: '登录已过期，请重新登录',
                 icon: 'none'
               });
-              reject(res);
+              setTimeout(() => {
+                wx.redirectTo({
+                  url: '/pages/login/login'
+                });
+              }, 1500);
+              reject({ message: '登录已过期，请重新登录', needLogin: true });
+            } else {
+              // 刷新失败但仍尝试请求
+              let loadingShown = false;
+              if (!options.hideLoading) {
+                try {
+                  wx.showLoading({
+                    title: options.loadingText || '加载中...',
+                  });
+                  loadingShown = true;
+                } catch (e) {
+                  console.error('显示loading失败:', e);
+                }
+              }
+              
+              wx.request({
+                url: `${BASE_URL}${url}`,
+                data: data,
+                method: method,
+                timeout: options.timeout || 10000,
+                header: {
+                  'Content-Type': 'application/json',
+                  'Authorization': (options.skipAuth ? '' : AuthManager.getAccessToken() ? `Bearer ${AuthManager.getAccessToken()}` : ''),
+                  ...options.headers
+                },
+                success(res) {
+                  if (res.statusCode === 200) {
+                    if (res.data.code === 200) {
+                      if (loadingShown) {
+                        try {
+                          wx.hideLoading();
+                          loadingShown = false;
+                        } catch (e) {
+                          console.error('隐藏loading失败:', e);
+                        }
+                      }
+                      resolve(res.data);
+                    } else {
+                      if (loadingShown) {
+                        try {
+                          wx.hideLoading();
+                          loadingShown = false;
+                        } catch (e) {
+                          console.error('隐藏loading失败:', e);
+                        }
+                      }
+                      if (res.data.code === 401) {
+                        wx.showToast({
+                          title: '登录已过期，请重新登录',
+                          icon: 'none'
+                        });
+                        setTimeout(() => {
+                          wx.redirectTo({
+                            url: '/pages/login/login'
+                          });
+                        }, 1500);
+                      } else {
+                        wx.showToast({
+                          title: res.data.msg || '请求失败',
+                          icon: 'none'
+                        });
+                      }
+                      reject(res.data);
+                    }
+                  } else {
+                    if (loadingShown) {
+                      try {
+                        wx.hideLoading();
+                        loadingShown = false;
+                      } catch (e) {
+                        console.error('隐藏loading失败:', e);
+                      }
+                    }
+                    wx.showToast({
+                      title: `请求错误: ${res.statusCode}`,
+                      icon: 'none'
+                    });
+                    reject(res);
+                  }
+                },
+                fail(err) {
+                  if (loadingShown) {
+                    try {
+                      wx.hideLoading();
+                      loadingShown = false;
+                    } catch (e) {
+                      console.error('隐藏loading失败:', e);
+                    }
+                  }
+                  let errorMessage = options.errorMessage || '网络请求失败';
+                  if (err.errMsg && err.errMsg.includes('timeout')) {
+                    errorMessage = '请求超时，请重试';
+                  } else if (err.errMsg && err.errMsg.includes('connection refused')) {
+                    errorMessage = '服务器连接失败，请检查服务器状态';
+                  }
+                  wx.showToast({
+                    title: errorMessage,
+                    icon: 'none'
+                  });
+                  reject(err);
+                },
+                complete() {
+                  if (loadingShown) {
+                    try {
+                      wx.hideLoading();
+                      loadingShown = false;
+                    } catch (e) {
+                      console.error('隐藏loading失败:', e);
+                    }
+                  }
+                }
+              });
             }
-          },
-          fail(err) {
-            console.error('网络请求失败:', err);
-            
-            let errorMessage = options.errorMessage || '网络请求失败';
-            if (err.errMsg && err.errMsg.includes('timeout')) {
-              errorMessage = '请求超时，请重试';
-            } else if (err.errMsg && err.errMsg.includes('connection refused')) {
-              errorMessage = '服务器连接失败，请检查服务器状态';
-            }
-            
-            wx.showToast({
-              title: errorMessage,
-              icon: 'none'
-            });
-            reject(err);
-          },
-          complete() {
-            if (!options.hideLoading) {
-              wx.hideLoading();
-            }
-          }
-        });
+          });
       },
       fail: () => {
         wx.showToast({
@@ -140,15 +294,58 @@ function request(url, data = {}, method = 'GET', options = {}) {
 // ===== 用户认证相关API =====
 
 function userLogin(userInfo) {
-  return request('/login/', userInfo, 'POST')
+  return request('/login/', userInfo, 'POST', { skipAuth: true })
     .then(response => {
-      AuthManager.saveUserInfo(response.data.user, response.data.token);
+      console.log('登录响应完整数据:', response);
+      
+      // 确保传递正确格式的tokenData给AuthManager
+      let tokenData = response.data.token;
+      let userData = response.data.user || response.data.data;
+      
+      // 如果data字段包含token和user，则使用data中的数据
+      if (response.data.data && response.data.data.token) {
+        tokenData = response.data.data.token;
+        userData = response.data.data.user;
+      }
+      
+      console.log('提取的tokenData:', tokenData);
+      console.log('提取的userData:', userData);
+      
+      let tokenString = tokenData;
+      
+      if (typeof tokenData === 'string') {
+        // 如果token是字符串，转换为AuthManager需要的对象格式
+        tokenString = tokenData;
+        tokenData = {
+          access_token: tokenData,
+          refresh_token: tokenData, // 暂时使用相同的值，后端可能会返回不同的refresh_token
+          expires_in: 3600 // 默认1小时过期
+        };
+      } else if (tokenData && tokenData.access_token) {
+        tokenString = tokenData.access_token;
+      }
+      
+      AuthManager.saveUserInfo(userData, tokenData);
+      
+      // 同时更新app的全局状态
+      try {
+        const app = getApp();
+        if (app) {
+          app.globalData.token = tokenString;
+          app.globalData.userInfo = userData;
+          app.globalData.isLoggedIn = true;
+          console.log('登录成功，全局状态已更新');
+        }
+      } catch (e) {
+        console.warn('无法更新app全局状态:', e);
+      }
+      
       return response;
     });
 }
 
 function userRegister(registerData) {
-  return request('/register/', registerData, 'POST');
+  return request('/register/', registerData, 'POST', { skipAuth: true });
 }
 
 function getUserProfile(userId) {
@@ -156,7 +353,7 @@ function getUserProfile(userId) {
 }
 
 function updateUserInfo(userData) {
-  return request('/user/update/', userData, 'PUT')
+  return request('/user/update/', userData, 'POST')
     .then(response => {
       AuthManager.updateUserInfo(response.data.user);
       return response;
@@ -172,7 +369,7 @@ function bindPhone(data) {
 }
 
 function sendVerificationCode(phone) {
-  return request('/send-verification-code/', { phone }, 'POST');
+  return request('/send-verification-code/', { phone }, 'POST', { skipAuth: true });
 }
 
 // ===== 实名认证相关API =====
@@ -259,18 +456,6 @@ function getOrders(params = {}) {
   return request('/orders/', params, 'GET');
 }
 
-function getOrderDetail(orderId) {
-  return request(`/orders/${orderId}/`, {}, 'GET');
-}
-
-function acceptOrder(orderId) {
-  return request(`/orders/${orderId}/accept/`, {}, 'POST');
-}
-
-function cancelOrder(orderId, data = {}) {
-  return request(`/orders/${orderId}/cancel/`, data, 'POST');
-}
-
 // ===== 文件上传API =====
 
 /**
@@ -281,7 +466,7 @@ function cancelOrder(orderId, data = {}) {
  */
 function uploadImage(filePath, options = {}) {
   return new Promise((resolve, reject) => {
-    const token = AuthManager.getAccessToken() || AuthManager.getUserToken() || '';
+    const token = AuthManager.getAccessToken() || wx.getStorageSync('token') || '';
     
     if (!token) {
       wx.showToast({
@@ -387,38 +572,56 @@ function batchRequests(requests) {
   }));
 }
 
+// ===== 订单管理API =====
+
+function getOrderStats(userId) {
+  return requestV2(`/order-stats/`, 'GET', { user_id: userId });
+}
+
+function getOrderDetail(orderId) {
+  return request(`/orders/${orderId}/`, {}, 'GET');
+}
+
+function acceptOrder(orderId) {
+  return request(`/orders/${orderId}/accept/`, {}, 'POST');
+}
+
+function cancelOrder(orderId, data = {}) {
+  return request(`/orders/${orderId}/cancel/`, data, 'POST');
+}
+
 // ===== 钱包相关API =====
 
 function getWalletInfo(userId) {
-  return request('/wallet/', { user_id: userId }, 'GET');
+  return requestV2('/wallet/', 'GET', { user_id: userId });
 }
 
 function withdraw(data) {
-  return request('/wallet/withdraw/', data, 'POST');
+  return requestV2('/wallet/withdraw/', 'POST', data);
 }
 
 function getTransactions(userId, page = 1, pageSize = 20) {
-  return request('/wallet/transactions/', {
+  return requestV2('/wallet/transactions/', 'GET', {
     user_id: userId,
     page: page,
     page_size: pageSize
-  }, 'GET');
+  });
 }
 
 function getBankCards(userId) {
-  return request('/wallet/bank-cards/', { user_id: userId }, 'GET');
+  return requestV2('/wallet/bank-cards/', 'GET', { user_id: userId });
 }
 
 function addBankCard(cardData) {
-  return request('/wallet/bank-cards/', cardData, 'POST');
+  return requestV2('/wallet/bank-cards/', 'POST', cardData);
 }
 
 function deleteBankCard(cardId) {
-  return request(`/wallet/bank-cards/${cardId}/`, {}, 'DELETE');
+  return requestV2(`/wallet/bank-cards/${cardId}/`, 'DELETE');
 }
 
 function setDefaultBankCard(cardId) {
-  return request(`/wallet/bank-cards/${cardId}/set-default/`, {}, 'POST');
+  return requestV2(`/wallet/bank-cards/${cardId}/set-default/`, 'POST');
 }
 
 // ===== 通知相关API =====
@@ -533,7 +736,7 @@ function requestWeChatPayment(paymentParams) {
 // ===== 版本2：依赖于getApp()的API函数 =====
 
 // 通用请求方法（版本2风格）
-function requestV2(url, method = 'GET', data = {}) {
+function requestV2(url, method = 'GET', data = {}, options = {}) {
   // 尝试获取app实例，如果没有则使用默认配置
   let app;
   try {
@@ -543,13 +746,15 @@ function requestV2(url, method = 'GET', data = {}) {
     app = { globalData: {} };
   }
   
-  const token = app.globalData.token || wx.getStorageSync('token') || AuthManager.getAccessToken();
+  // 优先使用AuthManager获取token，确保与其他功能一致
+  const token = AuthManager.getAccessToken() || app.globalData.token || wx.getStorageSync('token');
   
   const headers = {
     'Content-Type': 'application/json'
   };
   
-  if (token) {
+  // 只有在非跳过认证的情况下才添加Authorization头
+  if (token && !options.skipAuth) {
     headers['Authorization'] = `Bearer ${token}`;
   }
   
@@ -569,7 +774,6 @@ function requestV2(url, method = 'GET', data = {}) {
         
         if (res.statusCode === 401 || (res.data && res.data.code === 401)) {
           console.error('未授权，需要重新登录');
-          AuthManager.clearAllUserData();
           
           // 尝试调用app.logout，如果存在的话
           if (app.logout && typeof app.logout === 'function') {
@@ -612,7 +816,7 @@ function uploadFileV2(url, filePath, formData = {}, fileName = 'file') {
     app = { globalData: {} };
   }
   
-  const token = app.globalData.token || wx.getStorageSync('token') || AuthManager.getAccessToken();
+  const token = AuthManager.getAccessToken() || app.globalData.token || wx.getStorageSync('token');
   
   const headers = {};
   
@@ -636,11 +840,21 @@ function uploadFileV2(url, filePath, formData = {}, fileName = 'file') {
         console.log(`文件上传响应(V2): ${fullUrl}`, res);
         
         try {
+          if (res.statusCode === 413) {
+            // 文件大小超出限制
+            wx.showToast({
+              title: '图片大小超过限制，请选择较小的图片',
+              icon: 'none',
+              duration: 3000
+            });
+            reject({ message: '图片大小超过限制' });
+            return;
+          }
+          
           const data = JSON.parse(res.data);
           
           if (res.statusCode === 401 || (data && data.code === 401)) {
             console.error('未授权，需要重新登录');
-            AuthManager.clearAllUserData();
             
             // 尝试调用app.logout，如果存在的话
             if (app.logout && typeof app.logout === 'function') {
@@ -665,7 +879,23 @@ function uploadFileV2(url, filePath, formData = {}, fileName = 'file') {
           resolve({ statusCode: res.statusCode, data: data });
         } catch (e) {
           console.error('解析响应数据失败:', e);
-          reject({ message: '服务器响应格式错误' });
+          
+          // 处理非JSON响应
+          if (res.statusCode === 413) {
+            wx.showToast({
+              title: '图片大小超过限制，请选择较小的图片',
+              icon: 'none',
+              duration: 3000
+            });
+            reject({ message: '图片大小超过限制' });
+          } else {
+            wx.showToast({
+              title: '服务器响应格式错误',
+              icon: 'none',
+              duration: 2000
+            });
+            reject({ message: '服务器响应格式错误' });
+          }
         }
       },
       fail: (err) => {
@@ -679,9 +909,9 @@ function uploadFileV2(url, filePath, formData = {}, fileName = 'file') {
 // 简化的API对象（版本2风格）
 const SimpleAPI = {
   // 用户相关
-  login: (data) => requestV2('/login/', 'POST', data),
+  login: (data) => requestV2('/login/', 'POST', data, { skipAuth: true }),
   getUserInfo: (userId) => requestV2(`/user/${userId}/`, 'GET'),
-  updateUserInfo: (data) => requestV2('/user/update/', 'PUT', data),
+  updateUserInfo: (data) => requestV2('/user/update/', 'POST', data),
   
   // 文件上传
   uploadAvatar: (filePath) => uploadFileV2('/upload/image/', filePath, { type: 'avatar' }, 'file'),
@@ -741,6 +971,7 @@ module.exports = {
   getOrderDetail,
   acceptOrder,
   cancelOrder,
+  getOrderStats,
   
   // 工具函数
   checkNetworkStatus,

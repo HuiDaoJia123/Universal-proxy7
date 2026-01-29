@@ -835,18 +835,24 @@ const AuthManager = {
    * @param {function} callback - 回调函数
    */
   syncAuthStatus: function(callback) {
-    const api = require('./api.js');
-    
     if (!this.isUserLoggedIn()) {
       callback && callback({ success: false, message: '用户未登录' });
       return;
     }
     
+    // 修复：移除直接依赖，使用微信原生请求
+    const token = this.getAccessToken();
     const userInfo = this.getUserInfo();
-    api.getUserProfile(userInfo.id)
-      .then(response => {
-        if (response.code === 200) {
-          const serverAuthInfo = response.data.authInfo;
+    
+    wx.request({
+      url: 'https://xwydservice.cn/api/user/' + userInfo.id + '/',
+      method: 'GET',
+      header: {
+        'Authorization': `Bearer ${token}`
+      },
+      success: (res) => {
+        if (res.data.code === 200) {
+          const serverAuthInfo = res.data.data.authInfo;
           if (serverAuthInfo) {
             this.setAuthStatus(serverAuthInfo.status, serverAuthInfo);
             callback && callback({ success: true, data: serverAuthInfo });
@@ -854,13 +860,14 @@ const AuthManager = {
             callback && callback({ success: true, data: null });
           }
         } else {
-          callback && callback({ success: false, message: response.msg });
+          callback && callback({ success: false, message: res.data.msg });
         }
-      })
-      .catch(error => {
+      },
+      fail: (error) => {
         console.error('同步认证状态失败:', error);
         callback && callback({ success: false, message: '网络错误' });
-      });
+      }
+    });
   },
 
   /**
@@ -868,7 +875,6 @@ const AuthManager = {
    * @param {function} callback - 回调函数
    */
   refreshAccessToken: function(callback) {
-    const api = require('./api.js');
     const refreshToken = this.getRefreshToken();
     
     if (!refreshToken) {
@@ -876,22 +882,29 @@ const AuthManager = {
       return;
     }
     
-    api.refreshToken(refreshToken)
-      .then(response => {
-        if (response.code === 200) {
+    // 修复：移除直接依赖，使用微信原生请求
+    wx.request({
+      url: 'https://xwydservice.cn/api/refresh-token/',
+      method: 'POST',
+      data: {
+        refresh_token: refreshToken
+      },
+      success: (res) => {
+        if (res.data.code === 200) {
           // 更新令牌信息
-          this.updateTokenInfo(response.data);
-          callback && callback({ success: true, data: response.data });
+          this.updateTokenInfo(res.data.data);
+          callback && callback({ success: true, data: res.data.data });
         } else {
-          console.error('刷新令牌失败:', response.msg);
+          console.error('刷新令牌失败:', res.data.msg);
           // 如果刷新失败，可能需要用户重新登录
-          callback && callback({ success: false, message: response.msg });
+          callback && callback({ success: false, message: res.data.msg });
         }
-      })
-      .catch(error => {
+      },
+      fail: (error) => {
         console.error('刷新令牌请求失败:', error);
         callback && callback({ success: false, message: '网络错误' });
-      });
+      }
+    });
   },
 
   /**

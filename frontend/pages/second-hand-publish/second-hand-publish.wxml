@@ -1,0 +1,68 @@
+<!--pages/second-hand-publish/second-hand-publish.wxml-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header-section">
+    <text class="title">校园跳蚤市场</text>
+    <text class="subtitle">发布二手物品，轻松交易</text>
+  </view>
+
+  <!-- 物品信息表单 -->
+  <view class="form-section">
+    <view class="section-title">物品信息</view>
+    
+    <view class="form-item">
+      <text class="label required">物品名称</text>
+      <input class="input" placeholder="请输入物品名称" value="{{itemData.name}}" data-field="name" bindinput="onInput" />
+    </view>
+    
+    <view class="form-item">
+      <text class="label required">物品描述</text>
+      <textarea class="textarea" placeholder="请详细描述物品的成色、使用情况等信息" value="{{itemData.description}}" data-field="description" bindinput="onInput" maxlength="500" />
+      <text class="word-count">{{itemData.description.length}}/500</text>
+    </view>
+    
+    <view class="form-item">
+      <text class="label required">价格</text>
+      <input class="input" placeholder="请输入价格" type="number" value="{{itemData.price}}" data-field="price" bindinput="onInput" />
+    </view>
+    
+    <view class="form-item">
+      <text class="label required">物品状态</text>
+      <view class="condition-options">
+        <block wx:for="{{conditionOptions}}" wx:key="value">
+          <view class="condition-item {{itemData.condition === item.value ? 'active' : ''}}" data-condition="{{item.value}}" bindtap="selectCondition">
+            <text>{{item.label}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+    
+    <view class="form-item">
+      <text class="label required">物品图片</text>
+      <view class="image-uploader">
+        <view class="upload-btn" bindtap="uploadImage">
+          <text>+ 上传图片</text>
+        </view>
+        <block wx:for="{{itemData.images}}" wx:key="index">
+          <view class="image-item">
+            <image src="{{item}}" mode="aspectFill"></image>
+            <view class="image-delete" data-index="{{index}}" bindtap="deleteImage">
+              <text>×</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-actions">
+    <button class="btn-contact" bindtap="contactCustomerService">联系客服</button>
+    <button class="btn-submit" bindtap="submitItem" disabled="{{!canSubmit}}">发布物品</button>
+  </view>
+
+  <!-- 校园代帮入口 -->
+  <view class="study-service-entry fixed-bottom" bindtap="goToStudyServices">
+    <text class="study-service-text">我不想学习了，校园代棒棒我</text>
+  </view>
+</view>

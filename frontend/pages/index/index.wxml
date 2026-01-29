@@ -39,7 +39,8 @@
   <!-- 服务网格 -->
   <view class="service-section">
     <view class="section-header">
-      <text class="section-title">便捷服务</text>
+      <text class="section-title">热门服务</text>
+      <text class="more-text">查看更多</text>
     </view>
  
     <view class="service-grid">
@@ -49,8 +50,14 @@
             <image class="icon-image" src="{{item.iconPath}}" mode="aspectFit"></image>
           </view>
           <text class="service-name">{{item.name}}</text>
+          <text class="service-price">{{item.price}}</text>
         </view>
       </block>
     </view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="bottom-tip">
+    <text class="tip-text">专业跑腿服务，安全可靠，快速响应</text>
   </view>
 </view>

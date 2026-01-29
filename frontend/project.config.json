@@ -54,17 +54,9 @@
     "condition": false
   },
   "compileType": "miniprogram",
-  "libVersion": "3.11.2",
+  "libVersion": "3.13.2",
   "appid": "wx673d65c7713a9573",
   "projectname": "Universal-proxy123",
-  "debugOptions": {
-    "hidedInDevtools": []
-  },
-  "scripts": {},
-  "staticServerOptions": {
-    "baseURL": "",
-    "servePath": ""
-  },
   "isGameTourist": false,
   "condition": {
     "search": {
@@ -89,5 +81,6 @@
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  }
+  },
+  "simulatorPluginLibVersion": {}
 }

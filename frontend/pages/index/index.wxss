@@ -10,8 +10,9 @@
   display: flex;
   align-items: center;
   padding: 20rpx 30rpx;
-  background-color: #1E90FF;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   box-sizing: border-box;
+  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.1);
 }
 
 /* 客服按钮 */
@@ -20,57 +21,59 @@
   align-items: center;
   justify-content: center;
   margin-right: 20rpx;
-  width: 100rpx;
-  height: 100rpx;
+  width: 80rpx;
+  height: 80rpx;
   border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.2);
   flex-shrink: 0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 }
 
 .service-icon {
-  width: 30rpx;
-  height: 30rpx;
+  width: 40rpx;
+  height: 40rpx;
 }
 
 /* 搜索栏样式 */
 .search-section {
   flex: 1;
-  max-width: calc(100% - 80rpx); /* 确保搜索栏不会超出屏幕 */
+  max-width: calc(100% - 100rpx);
 }
 
 .search-box {
   display: flex;
   align-items: center;
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.9);
   border-radius: 30rpx;
   padding: 15rpx 20rpx;
   height: 60rpx;
   box-sizing: border-box;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 }
 
 .search-icon {
   margin-right: 15rpx;
-  color: white;
+  color: #667eea;
 }
 
 .search-input {
   flex: 1;
-  color: white;
+  color: #333;
   font-size: 28rpx;
   height: 100%;
 }
 
 .placeholder-style {
-  color: rgba(255, 255, 255, 0.7);
+  color: #999;
 }
 
 /* 轮播图样式 */
 .swiper {
-  height: 300rpx;
+  height: 250rpx;
   margin: 20rpx 30rpx;
   border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.15);
 }
 
 .swiper-item {
@@ -81,27 +84,43 @@
   color: white;
   font-size: 36rpx;
   font-weight: bold;
+  position: relative;
+  overflow: hidden;
 }
 
-.banner-1 {
-  background: linear-gradient(45deg, #FF9A9E, #FAD0C4);
-}
-
-.banner-2 {
-  background: linear-gradient(45deg, #A1C4FD, #C2E9FB);
-}
-
-.banner-3 {
-  background: linear-gradient(45deg, #FFECD2, #FCB69F);
+.swiper-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 1;
 }
 
 .swiper-text {
   color: white;
+  z-index: 2;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+}
+
+.banner-1 {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+}
+
+.banner-2 {
+  background: linear-gradient(135deg, #48dbfb 0%, #1e3799 100%);
+}
+
+.banner-3 {
+  background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%);
 }
 
 /* 通知栏样式 */
 .van-notice-bar {
-  margin: 10rpx 0;
+  margin: 10rpx 30rpx;
+  border-radius: 10rpx;
 }
 
 /* 服务区域样式 */
@@ -110,7 +129,7 @@
   margin: 30rpx;
   border-radius: 20rpx;
   padding: 30rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
 }
 
 .section-header {
@@ -126,45 +145,55 @@
   color: #333;
 }
 
+.more-text {
+  font-size: 26rpx;
+  color: #667eea;
+}
+
 /* 服务网格样式 - 3×3布局 */
 .service-grid {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: space-between;
 }
 
 .service-item {
-  width: 33.33%; /* 3列布局 */
+  width: 30%; /* 3列布局，间距10% */
   display: flex;
   flex-direction: column;
   align-items: center;
   margin-bottom: 30rpx;
-  padding: 20rpx 10rpx;
+  padding: 30rpx 20rpx;
   box-sizing: border-box;
+  background-color: #fafafa;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
 }
 
 .service-item:active {
-  background-color: #f0f0f0;
-  border-radius: 16rpx;
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
 }
 
 .service-icon {
-  width: 100rpx;
-  height: 100rpx;
+  width: 120rpx;
+  height: 120rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 15rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.15);
 }
 
 .icon-image {
-  width: 50rpx;
-  height: 50rpx;
+  width: 60rpx;
+  height: 60rpx;
 }
 
 .service-name {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: #333;
   text-align: center;
   margin-bottom: 8rpx;
@@ -172,35 +201,52 @@
 }
 
 .service-price {
-  font-size: 22rpx;
-  color: #FF6B6B;
+  font-size: 24rpx;
+  color: #ff6b6b;
   text-align: center;
+  font-weight: bold;
 }
 
 /* 服务图标背景色 */
 .bg-red {
-  background-color: #FF6B6B;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
 }
 
 .bg-teal {
-  background-color: #4ECDC4;
+  background: linear-gradient(135deg, #4ecdc4 0%, #45b7d1 100%);
 }
 
 .bg-blue {
-  background-color: #45B7D1;
+  background: linear-gradient(135deg, #45b7d1 0%, #2980b9 100%);
 }
 
 .bg-orange {
-  background-color: #FFA07A;
+  background: linear-gradient(135deg, #ffa07a 0%, #ff6b35 100%);
 }
 
 .bg-green {
-  background-color: #98D8C8;
+  background: linear-gradient(135deg, #98d8c8 0%, #1abc9c 100%);
 }
 
 .bg-yellow {
-  background-color: #F7DC6F;
+  background: linear-gradient(135deg, #f7dc6f 0%, #f39c12 100%);
 }
+
 .bg-purple {
-  background-color: #D7BDE2;
+  background: linear-gradient(135deg, #d7bde2 0%, #8e44ad 100%);
+}
+
+/* 底部提示 */
+.bottom-tip {
+  margin: 20rpx 30rpx 40rpx 30rpx;
+  background-color: white;
+  padding: 20rpx;
+  border-radius: 15rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  text-align: center;
+}
+
+.tip-text {
+  font-size: 26rpx;
+  color: #666;
 }
